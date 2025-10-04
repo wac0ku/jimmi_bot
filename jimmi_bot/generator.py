@@ -10,7 +10,7 @@ class CodeGenerator:
         self.gemini_model_name = self.config.get("gemini_model", "gemini-pro")
 
         if not self.gemini_api_key:
-            raise ValueError("GEMINI_API_KEY ist in der Konfiguration nicht gesetzt. Bitte setzen Sie es mit 'jimmi-bot config set gemini_api_key YOUR_API_KEY'.")
+            raise ValueError("GEMINI_API_KEY ist nicht gesetzt. Bitte setzen Sie es in einer .env-Datei im Format GEMINI_API_KEY='YOUR_API_KEY' oder als Umgebungsvariable.")
         
         genai.configure(api_key=self.gemini_api_key)
         self.gemini_model = genai.GenerativeModel(self.gemini_model_name)

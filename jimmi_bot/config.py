@@ -1,5 +1,9 @@
 import json
+import os
 from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Define a consistent path for the config file
 CONFIG_DIR = Path.home() / ".jimmi_bot"
@@ -9,7 +13,6 @@ DEFAULT_CONFIG = {
     "model": "phi3:mini",
     "backup_model": "gemma2:2b",
     "consent_required": True,
-    "gemini_api_key": None,
     "gemini_model": "gemini-pro",
     "auto_execute_mode": False
 }
@@ -23,10 +26,22 @@ def get_config() -> dict:
         return DEFAULT_CONFIG
     
     with open(CONFIG_FILE, 'r') as f:
-        return json.load(f)
+        config = json.load(f)
+
+    # Override gemini_api_key from environment variable if present
+    if "GEMINI_API_KEY" in os.environ:
+        config["gemini_api_key"] = os.environ["GEMINI_API_KEY"]
+    elif "gemini_api_key" not in config: # Ensure it's present even if None
+        config["gemini_api_key"] = None
+    
+    return config
 
 def set_config_value(key: str, value):
     """Setzt einen Wert in der Konfigurationsdatei."""
+    if key == "gemini_api_key":
+        print("Warnung: Der 'gemini_api_key' sollte aus Sicherheitsgründen in einer .env-Datei als GEMINI_API_KEY='YOUR_API_KEY' gesetzt werden, nicht über die Konfigurationsdatei.")
+        return
+
     config = get_config()
     config[key] = value
     with open(CONFIG_FILE, 'w') as f:
