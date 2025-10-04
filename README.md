@@ -1,58 +1,96 @@
-# Jimmi Bot
+# 🚀 Jimmi Bot: Ihr Produktiver Office-Helfer
 
-Ein schneller, lokaler und DSGVO-konformer KI-Chat-Bot zur Automatisierung von täglichen Büro-Aufgaben.
+**Jimmi Bot** ist ein intelligenter, lokaler KI-Assistent, der entwickelt wurde, um Ihre täglichen Büroaufgaben zu automatisieren und zu vereinfachen. Er ist schnell, sicher, erweiterbar und kann komplexe Aufgaben durch dynamisch generierten Python-Code lösen.
 
 [![CI](https://github.com/wac0ku/jimmi-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/wac0ku/jimmi-bot/actions/workflows/ci.yml)
-[![PyPI version](https://badge.fury.io/py/jimmi-bot.svg)](https://badge.fury.io/py/jimmi-bot)
 
-## Features
+## ✨ Features
 
-- **🚀 Schnell & Effizient**: Optimiert für schnelle Antworten (<2s) mit lokalen, kleinen LLMs.
-- **🗣️ Sprachsteuerung**: Nutzen Sie den Bot hands-free über den `voice`-Befehl.
-- **🔒 Sicher & Privat**: Läuft 100% offline auf Ihrem System. Holt vor jedem Dateizugriff Ihre explizite Einwilligung ein.
-- **🔧 Erweiterbar**: Fügen Sie einfach neue Tools und Befehle über ein Plugin-System hinzu.
-- **🤖 Intelligent**: Löst komplexe Aufgaben in Excel, Word, PDF und mehr durch dynamisch generierten Python-Code.
+- **🤖 Intelligente Aufgabenlösung**: Löst komplexe Anfragen durch die dynamische Generierung von Python-Code.
+- **🗣️ Sprach- & Textsteuerung**: Interagieren Sie per Texteingabe, im interaktiven Chat oder hands-free über den `voice`-Befehl.
+- **📂 Umfassende Dateiverwaltung**: Finden, lesen und durchsuchen Sie Dateien in Ihrem System.
+- **📊 Datenanalyse & Office**: Analysieren Sie Excel-Dateien, lesen Sie Word-Dokumente und erstellen Sie Diagramme.
+- **🗓️ Kalender-Integration**: Behalten Sie den Überblick über Ihre Termine durch das Lesen von `.ics`-Kalenderdateien.
+- **🌐 Web-Suche**: Führen Sie Google-Suchen direkt aus der Kommandozeile durch.
+- **🔒 Sicher & Privat**: Läuft zu 100% offline auf Ihrem System. Holt vor jedem potenziellen Dateizugriff Ihre explizite Einwilligung ein.
+- **🔧 Leicht erweiterbar**: Fügen Sie einfach neue Tools hinzu, um die Fähigkeiten des Bots zu erweitern.
 
-## Installation (< 5 Minuten)
+## ⚙️ How it Works
+
+Jimmi Bot nimmt Ihre Anweisung (z.B. "Fasse die ersten 10 Zeilen der Datei 'report.txt' zusammen") und wandelt sie mithilfe eines lokalen Sprachmodells (LLM) in ausführbaren Python-Code um. Dieser Code nutzt eine Bibliothek von vordefinierten **Werkzeugen** (`tools.py`), um auf Dateien zuzugreifen, Berechnungen durchzuführen oder andere Aktionen auszuführen. Bevor der generierte Code ausgeführt wird, wird er Ihnen zur Überprüfung angezeigt und erfordert Ihre Zustimmung.
+
+## 📦 Installation
+
+Die Installation dauert weniger als 5 Minuten.
 
 1.  **Ollama einrichten:**
-    - Installieren Sie [Ollama](https://ollama.com/).
-    - Laden Sie die KI-Modelle herunter:
+    - Installieren Sie [Ollama](https://ollama.com/) für Ihr Betriebssystem.
+    - Laden Sie die benötigten KI-Modelle herunter:
       ```bash
       ollama pull phi3:mini
-      ollama pull gemma2:2b # Optionales Backup-Modell
+      ollama pull gemma2:2b # Optionales, alternatives Modell
       ```
 
 2.  **Abhängigkeiten installieren:**
-    *Hinweis: Für die Voice-Funktion unter Linux/macOS ist ggf. die Installation von `portaudio` (`sudo apt-get install portaudio19-dev` oder `brew install portaudio`) und `PyAudio` (`pip install PyAudio`) notwendig.*
+    *Hinweis: Für die Voice-Funktion unter Linux/macOS kann die Installation von `portaudio` (`sudo apt-get install portaudio19-dev` oder `brew install portaudio`) und `PyAudio` (`pip install PyAudio`) erforderlich sein.*
     ```bash
     pip install -r requirements.txt
     ```
 
 3.  **Bot installieren:**
-    Installieren Sie das Paket global im bearbeitbaren Modus:
+    Installieren Sie das Paket im "editierbaren" Modus, damit Änderungen am Code sofort wirksam werden:
     ```bash
     pip install -e .
     ```
 
-## Nutzung
+## 🚀 Nutzung
 
-**Interaktiver Chat:**
+Jimmi Bot bietet verschiedene Modi für die Interaktion.
+
+### Interaktiver Chat
+Starten Sie einen fortlaufenden Dialog mit dem Bot.
 ```bash
 jimmi_bot interactive
 ```
 
-**Sprach-Chat:**
+### Einzelner Befehl
+Führen Sie eine einzelne, spezifische Aufgabe aus.
+```bash
+jimmi_bot run "Summiere die Spalte 'Umsatz' in der Datei 'verkaufszahlen.xlsx'"
+jimmi_bot run "Lies die Termine für die nächsten 3 Tage aus meinem Kalender 'privat.ics'"
+```
+
+### Sprach-Chat
+Steuern Sie den Bot mit Ihrer Stimme.
 ```bash
 jimmi_bot voice
 ```
 
-**Einzelner Befehl:**
+### Werkzeuge auflisten
+Zeigen Sie alle verfügbaren Werkzeuge an, die der Bot nutzen kann.
 ```bash
-jimmi_bot run "Summiere Spalte C in 'umsatz.xlsx'"
+jimmi_bot list-tools
 ```
 
-**Konfiguration ändern:**
+### Konfiguration
+Ändern Sie die Konfiguration, z.B. das verwendete Sprachmodell.
 ```bash
 jimmi_bot config model gemma2:2b
 ```
+
+## 🛠️ Verfügbare Werkzeuge
+
+Jimmi Bot verfügt über eine Reihe von Werkzeugen, die in Kategorien unterteilt sind:
+
+- **Sprachausgabe**: `say`
+- **Dateiverwaltung**: `list_files_in_directory`, `read_text_file`, `search_string_in_file`
+- **Office-Dokumente**: `sum_excel_column`, `sort_excel_file`, `read_word_document`
+- **Kalender & Termine**: `get_upcoming_ics_events`
+- **Datenanalyse**: `create_bar_chart`
+- **Web-Suche**: `google_search`
+
+Nutzen Sie `jimmi_bot list-tools` für eine vollständige und aktuelle Liste.
+
+## 🙌 Mitwirken
+
+Beiträge sind willkommen! Wenn Sie Ideen für neue Funktionen haben oder einen Fehler gefunden haben, lesen Sie bitte die [CONTRIBUTING.md](CONTRIBUTING.md) für weitere Informationen.

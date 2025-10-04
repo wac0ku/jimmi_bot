@@ -4,12 +4,15 @@ click
 ollama
 openpyxl
 python-docx
+lxml
 pypdf2
 rich
 pandas
 speechrecognition
 pyttsx3
 matplotlib
+ics
+googlesearch-python
 pytest
 black
 flake8

@@ -1,6 +1,14 @@
+"""
+Haupt-CLI-Modul für den Jimmi Bot.
+
+Dieses Skript definiert die Befehlszeilenschnittstelle (CLI) des Bots mit Typer.
+Es enthält Befehle zum Ausführen von Aufgaben, für interaktive Chats, Sprachsteuerung,
+Konfiguration und zum Auflisten der verfügbaren Werkzeuge.
+"""
 import typer
 from rich.console import Console
 from rich.panel import Panel
+from rich.table import Table
 import speech_recognition as sr
 
 from jimmi_bot.config import get_config, set_config_value
@@ -8,10 +16,18 @@ from jimmi_bot.generator import CodeGenerator
 from jimmi_bot.executor import execute_code
 from jimmi_bot.tools import TOOL_REGISTRY
 
-app = typer.Typer(help="Jimmi Bot: Ihr lokaler KI-Assistent für Office-Aufgaben.")
+app = typer.Typer(
+    help="🚀 Jimmi Bot: Ihr produktiver, lokaler KI-Assistent für das Büro. "
+         "Automatisiert Aufgaben, analysiert Daten und hilft Ihnen im Alltag."
+)
 console = Console()
 
 def consent_check(prompt: str) -> bool:
+    """
+    Prüft, ob der Benutzer der Verarbeitung von potenziell sensiblen lokalen Dateien zustimmt.
+    Die Prüfung wird ausgelöst, wenn Dateiendungen wie .xlsx, .docx etc. im Prompt erkannt werden.
+    Die Zustimmung kann in der Konfiguration deaktiviert werden.
+    """
     config = get_config()
     if not config.get("consent_required", True):
         return True
@@ -25,14 +41,17 @@ def consent_check(prompt: str) -> bool:
     return True
 
 def process_prompt(prompt: str, generator: CodeGenerator, history: list = None):
+    """
+    Verarbeitet einen einzelnen Prompt: Code generieren, anzeigen und zur Ausführung anbieten.
+    """
     if not consent_check(prompt):
         console.print("[red]Vorgang abgebrochen.[/red]")
         return
 
-    with console.status("[cyan]Generiere Code...[/cyan]"):
+    with console.status("[cyan]Generiere Python-Code...[/cyan]"):
         generated_code = generator.generate(prompt, history=history)
     
-    console.print(Panel(generated_code, title="Generierter Code", border_style="green", expand=False))
+    console.print(Panel(generated_code, title="✨ Generierter Code", border_style="green", expand=False))
     
     if typer.confirm("Soll dieser Code ausgeführt werden?", default=True):
         execute_code(generated_code)
@@ -40,15 +59,15 @@ def process_prompt(prompt: str, generator: CodeGenerator, history: list = None):
         console.print("[red]Ausführung abgebrochen.[/red]")
 
 @app.command()
-def run(prompt: str = typer.Argument(..., help="Die auszuführende Aufgabe.")):
-    """Führt eine einzelne Aufgabe aus."""
+def run(prompt: str = typer.Argument(..., help="Die auszuführende Aufgabe, z.B. 'Fasse die Datei report.docx zusammen'.")):
+    """Führt eine einzelne, klar definierte Aufgabe aus und beendet sich dann."""
     generator = CodeGenerator()
     process_prompt(prompt, generator)
 
 @app.command(name="interactive")
 def interactive_chat():
-    """Startet den interaktiven Chat-Modus."""
-    console.print(Panel("[bold green]Jimmi Bot - Interaktiver Modus[/bold green]\nFragen Sie etwas oder geben Sie 'exit' ein.", title="Willkommen"))
+    """Startet einen interaktiven Chat-Modus für einen fortlaufenden Dialog mit dem Bot."""
+    console.print(Panel("[bold green]🤖 Jimmi Bot - Interaktiver Modus[/bold green]\nStellen Sie Fragen oder geben Sie Aufgaben ein. Mit 'exit' beenden.", title="Willkommen"))
     generator = CodeGenerator()
     history = []
 
@@ -57,18 +76,17 @@ def interactive_chat():
         if prompt.lower() == 'exit':
             break
         process_prompt(prompt, generator, history)
-        # Simples Kontext-Management
         history.append({"role": "user", "content": prompt})
-        # Wir fügen hier keine Assistant-Antwort hinzu, da diese nur Code ist
-        if len(history) > 4: # Behält die letzten 2 Interaktionen
+        # Simples Kontext-Management: Behält die letzten 2 Interaktionen
+        if len(history) > 4:
             history = history[-4:]
 
 @app.command()
 def voice():
-    """Startet den sprachgesteuerten Modus."""
+    """Startet den sprachgesteuerten Modus, um mit dem Bot per Mikrofon zu sprechen."""
     recognizer = sr.Recognizer()
     generator = CodeGenerator()
-    console.print(Panel("[bold magenta]Sprachmodus Aktiv[/bold magenta]\nSagen Sie etwas. Sagen Sie 'exit', um zu beenden.", title="Voice"))
+    console.print(Panel("[bold magenta]🎤 Sprachmodus Aktiv[/bold magenta]\nSagen Sie etwas. Mit 'exit' beenden.", title="Voice"))
 
     while True:
         try:
@@ -80,25 +98,37 @@ def voice():
             prompt = recognizer.recognize_google(audio, language="de-DE")
             console.print(f"[bold blue]Du (gesprochen):[/bold blue] {prompt}")
             
-            if prompt.lower() == 'exit':
+            if 'exit' in prompt.lower():
                 break
             
             process_prompt(prompt, generator)
 
         except sr.UnknownValueError:
-            console.print("[yellow]Konnte die Sprache nicht verstehen.[/yellow]")
+            console.print("[yellow]Konnte die Sprache nicht verstehen. Bitte erneut versuchen.[/yellow]")
         except sr.RequestError as e:
             console.print(f"[red]Fehler beim Abrufen der Ergebnisse vom Spracherkennungsdienst: {e}[/red]")
         except Exception as e:
             console.print(f"[bold red]Ein Fehler ist aufgetreten: {e}[/bold red]")
             break
 
+@app.command(name="list-tools")
+def list_tools():
+    """Zeigt eine Liste aller verfügbaren Werkzeuge und deren Beschreibungen an."""
+    table = Table(title="Verfügbare Werkzeuge", border_style="cyan")
+    table.add_column("Werkzeug", style="bold green", no_wrap=True)
+    table.add_column("Beschreibung", style="white")
+
+    for name, func in sorted(TOOL_REGISTRY.items()):
+        table.add_row(name, func.__doc__.strip().split('\n')[0])
+    
+    console.print(table)
+
 @app.command()
-def config(key: str = typer.Argument(..., help="Der Schlüssel, z.B. 'model'"), 
-           value: str = typer.Argument(..., help="Der zu setzende Wert.")):
-    """Konfiguriert den Bot (z.B. 'model')."""
+def config(key: str = typer.Argument(..., help="Der Konfigurationsschlüssel, z.B. 'model' oder 'consent_required'."), 
+           value: str = typer.Argument(..., help="Der zu setzende Wert, z.B. 'gpt-4' oder 'False'.")):
+    """Konfiguriert den Bot, z.B. das Sprachmodell oder die Zustimmungsprüfung."""
     set_config_value(key, value)
-    console.print(f"[green]Konfiguration aktualisiert: '{key}' wurde auf '{value}' gesetzt.[/green]")
+    console.print(f"[green]✅ Konfiguration aktualisiert: '{key}' wurde auf '{value}' gesetzt.[/green]")
 
 if __name__ == "__main__":
     app()
