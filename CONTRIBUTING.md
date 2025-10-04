@@ -1,17 +1,9 @@
 # Contributing to Jimmi Bot
 
-We welcome contributions to Jimmi Bot! Please follow these guidelines to ensure a smooth process.
+Wir freuen uns über Beiträge! Bitte folgen Sie diesen Richtlinien:
 
-## Development Setup
-
-1.  Fork the repository.
-2.  Clone your fork.
-3.  Install dependencies: `pip install -r requirements.txt`
-4.  Install the bot in editable mode: `pip install -e .`
-
-## Pull Request Process
-
-1.  Ensure any install or build dependencies are removed before the end of the layer when doing a build.
-2.  Update the README.md with details of changes to the interface, this includes new environment variables, exposed ports, useful file locations and container parameters.
-3.  Increase the version numbers in any examples and the README.md to the new version that this Pull Request would represent.
-4.  Your pull request will be reviewed, and you'll be notified of any changes needed.
+1.  Forken Sie das Repository.
+2.  Erstellen Sie einen neuen Feature-Branch (`git checkout -b feature/neues-feature`).
+3.  Committen Sie Ihre Änderungen (`git commit -m 'feat: Neues Feature hinzugefügt'`).
+4.  Pushen Sie zum Branch (`git push origin feature/neues-feature`).
+5.  Öffnen Sie einen Pull Request.

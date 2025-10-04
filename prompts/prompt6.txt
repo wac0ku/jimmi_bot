@@ -1,1 +1,1 @@
-How many pages are in the pdf `manual.pdf`?
+Finde alle Zeilen in 'kunden.csv', in denen die Stadt 'Berlin' ist

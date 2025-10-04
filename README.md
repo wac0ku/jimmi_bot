@@ -1,64 +1,44 @@
 # Jimmi Bot
 
-A local, GDPR-compliant CLI chatbot for solving office tasks.
+Ein lokaler, DSGVO-konformer KI-Chat-Bot zur Automatisierung von Office-Aufgaben.
 
-[![Python CI](https://github.com/your-username/jimmi_bot/actions/workflows/ci.yml/badge.svg)](https://github.com/your-username/jimmi_bot/actions/workflows/ci.yml)
+[![CI](https://github.com/your-username/jimmi_bot/actions/workflows/ci.yml/badge.svg)](https://github.com/your-username/jimmi_bot/actions/workflows/ci.yml)
 
 ## Features
 
-- **Interactive Chat**: A REPL for conversational task execution.
-- **Direct Command Execution**: Run tasks with a single command.
-- **Office Automation**: Built-in tools for Excel, Word, and PDF.
-- **GDPR Compliant**: Runs 100% locally, no data sharing, explicit consent for file access.
-- **Extensible**: Add new commands and tools via plugins.
-- **Offline LLM**: Uses a locally running Ollama model (`phi3:mini`) for generation.
+- **Lokal & Sicher**: Läuft komplett auf Ihrer Maschine. Nutzt Ollama für offline KI.
+- **DSGVO-konform**: Keine Datenübertragung an externe Cloud-Dienste. Explizite Zustimmung bei Dateizugriff.
+- **Interaktiv & Schnell**: Nutzen Sie den Bot im Chat-Modus oder für einzelne Befehle.
+- **Erweiterbar**: Fügen Sie einfach neue Befehle und Tools über Plugins hinzu.
 
 ## Installation
 
-1.  **Clone the repository:**
+1.  **Abhängigkeiten installieren:**
     ```bash
-    git clone https://github.com/your-username/jimmi_bot.git
-    cd jimmi_bot
-    ```
-
-2.  **Install Ollama:**
-    Follow the instructions at [https://ollama.ai/](https://ollama.ai/). Then pull the model:
-    ```bash
-    ollama pull phi3:mini
-    ```
-
-3.  **Create a virtual environment and install dependencies:**
-    ```bash
-    python -m venv .venv
-    source .venv/bin/activate  # On Windows use `.venv\Scripts\activate`
     pip install -r requirements.txt
     ```
 
-4.  **Install the CLI tool in editable mode:**
+2.  **Ollama einrichten:**
+    - Installieren Sie [Ollama](https://ollama.com/).
+    - Laden Sie das KI-Modell herunter:
+      ```bash
+      ollama pull phi3:mini
+      ```
+
+3.  **Bot installieren:**
+    Installieren Sie das Paket im bearbeitbaren Modus, um es als globales CLI-Tool verfügbar zu machen:
     ```bash
     pip install -e .
     ```
 
-## Usage
+## Nutzung
 
-### Interactive Mode
-
-Start the chat interface:
-
+**Interaktiver Modus:**
 ```bash
-jimmi chat
+jimmi_bot chat
 ```
 
-> You: Sum up column B in the file `report.xlsx`.
-
-### Non-Interactive Mode
-
-Run a task directly:
-
+**Einzelner Befehl:**
 ```bash
-jimmi run "Create a summary of the document `meeting_notes.docx`."
+jimmi_bot run "Summiere Spalte B in der Datei arbeit.xlsx"
 ```
-
-## Configuration
-
-The configuration is stored in `config.json`. The `consent_mode` can be set to `on` (default, requires consent for every file operation) or `off`.

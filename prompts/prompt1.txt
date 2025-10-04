@@ -1,1 +1,1 @@
-Sum up column B in the file `sales.xlsx`.
+Summiere Spalte B in 'umsatz.xlsx'

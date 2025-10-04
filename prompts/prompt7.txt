@@ -1,1 +1,1 @@
-Create a new excel file named `report.xlsx` and write the headers 'Name', 'Value' in the first row.
+Zähle die Anzahl der Wörter im Dokument 'protokoll.docx'

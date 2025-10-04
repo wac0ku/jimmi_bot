@@ -1,1 +1,1 @@
-Extract all text from the document `contract.docx`.
+Sortiere die Tabelle in 'mitarbeiter.xlsx' nach der Spalte 'Nachname'

@@ -2,7 +2,7 @@ click
 ollama
 openpyxl
 python-docx
-pypdf
+pypdf2
 rich
 typer
 typer-plugins

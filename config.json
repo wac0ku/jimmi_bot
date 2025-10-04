@@ -1,4 +1,4 @@
 {
     "consent_mode": "on",
-    "llm_model": "phi3:mini"
+    "ollama_model": "phi3:mini"
 }
