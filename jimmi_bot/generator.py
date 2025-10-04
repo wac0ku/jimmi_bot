@@ -29,7 +29,7 @@ class CodeGenerator:
             try:
                 response = ollama.chat(model=self.backup_model, messages=messages)
             except Exception as e:
-                return f"print(f'Fehler bei der Code-Generierung: {e}')"
+                return f"print(f'Fehler bei der Code-Generierung: Das Modell \'{self.model}\' oder \'{self.backup_model}\' konnte nicht gefunden werden. Bitte stellen Sie sicher, dass Ollama läuft und die Modelle heruntergeladen sind (z.B. \'ollama pull phi3:mini\'). Originalfehler: {e}')"
 
         code = response["message"]["content"].strip()
         if code.startswith("```python"):
