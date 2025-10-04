@@ -1,4 +1,5 @@
 {
-    "consent_mode": "on",
-    "ollama_model": "phi3:mini"
+    "model": "phi3:mini",
+    "backup_model": "gemma2:2b",
+    "consent_required": true
 }

@@ -1,15 +1,21 @@
-import logging
+from jimmi_bot.tools import TOOL_REGISTRY
 
-def execute_code(code: str, available_tools: dict):
+def execute_code(code: str):
     """
-    Führt den generierten Python-Code in einem sicheren Namespace aus.
-    WARNUNG: Die Ausführung von Code ist riskant. Hier wird sie durch die 
-    explizite Bestätigung des Benutzers und einen begrenzten Kontext abgesichert.
+    Führt den generierten Python-Code in einem Namespace aus, der nur 
+    die registrierten Tools und die print-Funktion enthält.
     """
-    namespace = {"tools": available_tools, "print": print}
+    # Der Namespace ist absichtlich eingeschränkt, um die Sicherheit zu erhöhen.
+    namespace = {
+        "tools": TOOL_REGISTRY,
+        "print": print
+    }
     try:
-        exec(code, namespace)
-        logging.info(f"Code executed successfully: {code}")
+        # Wir wrappen den Code in eine Funktion, um `return` handhaben zu können
+        # und führen ihn dann aus. Das Ergebnis wird, falls vorhanden, ausgegeben.
+        exec(f"def temp_func():\n" + "\n".join([f"    {line}" for line in code.split('\n')]) + "\nresult = temp_func()", namespace)
+        if namespace.get('result') is not None:
+            print(namespace['result'])
+
     except Exception as e:
         print(f"Fehler bei der Ausführung des Codes: {e}")
-        logging.error(f"Error executing code '{code}': {e}")

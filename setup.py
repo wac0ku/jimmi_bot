@@ -1,19 +1,23 @@
 from setuptools import setup, find_packages
 
+with open("README.md", "r", encoding="utf-8") as fh:
+    long_description = fh.read()
+
+with open("requirements.txt", "r", encoding="utf-8") as fh:
+    requirements = fh.read().splitlines()
+
 setup(
-    name="jimmi_bot",
-    version="0.1.0",
+    name="jimmi-bot",
+    version="0.2.0",
+    author="Leon Gajtner",
+    author_email="leon.gajtner@example.com",
+    description="Ein schneller, lokaler KI-Chat-Bot zur Lösung von Office-Problemen.",
+    long_description=long_description,
+    long_description_content_type="text/markdown",
+    url="https://github.com/your-username/jimmi-bot", # Platzhalter
     packages=find_packages(),
-    install_requires=[
-        'click',
-        'ollama',
-        'openpyxl',
-        'python-docx',
-        'pypdf2',
-        'rich',
-        'typer',
-        'typer-plugins',
-    ],
+    install_requires=requirements,
+    python_requires='>=3.10',
     entry_points={
         'console_scripts': [
             'jimmi_bot = jimmi_bot.cli:app',
@@ -21,11 +25,9 @@ setup(
         'jimmi_bot.commands': [],
         'jimmi_bot.tools': [],
     },
-    author="Your Name",
-    author_email="your.email@example.com",
-    description="Ein lokaler KI-Chat-Bot zur Lösung von Office-Problemen.",
-    long_description=open('README.md').read(),
-    long_description_content_type='text/markdown',
-    url="https://github.com/your-username/jimmi_bot", # Platzhalter
-    license="MIT",
+    classifiers=[
+        "Programming Language :: Python :: 3",
+        "License :: OSI Approved :: MIT License",
+        "Operating System :: OS Independent",
+    ],
 )

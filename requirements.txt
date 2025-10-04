@@ -1,11 +1,15 @@
+typer
+typer-plugins
 click
 ollama
 openpyxl
 python-docx
 pypdf2
 rich
-typer
-typer-plugins
+pandas
+speechrecognition
+pyttsx3
+matplotlib
 pytest
 black
 flake8
