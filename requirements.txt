@@ -1,0 +1,11 @@
+click
+ollama
+openpyxl
+python-docx
+pypdf
+rich
+typer
+typer-plugins
+pytest
+black
+flake8

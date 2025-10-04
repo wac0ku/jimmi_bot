@@ -1,0 +1,1 @@
+Read the text from the PDF file `whitepaper.pdf` and save it to a file named `summary.txt`.

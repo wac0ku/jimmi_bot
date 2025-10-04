@@ -1,0 +1,1 @@
+In `inventory.xlsx`, what is the total of column D?

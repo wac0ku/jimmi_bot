@@ -1,0 +1,4 @@
+{
+    "consent_mode": "on",
+    "llm_model": "phi3:mini"
+}
