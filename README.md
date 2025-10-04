@@ -2,7 +2,7 @@
 
 Ein schneller, lokaler und DSGVO-konformer KI-Chat-Bot zur Automatisierung von täglichen Büro-Aufgaben.
 
-[![CI](https://github.com/your-username/jimmi-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/your-username/jimmi-bot/actions/workflows/ci.yml)
+[![CI](https://github.com/wac0ku/jimmi-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/wac0ku/jimmi-bot/actions/workflows/ci.yml)
 [![PyPI version](https://badge.fury.io/py/jimmi-bot.svg)](https://badge.fury.io/py/jimmi-bot)
 
 ## Features

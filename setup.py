@@ -14,7 +14,7 @@ setup(
     description="Ein schneller, lokaler KI-Chat-Bot zur Lösung von Office-Problemen.",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/your-username/jimmi-bot", # Platzhalter
+    url="https://github.com/wac0ku/jimmi-bot", # Platzhalter
     packages=find_packages(),
     install_requires=requirements,
     python_requires='>=3.10',
