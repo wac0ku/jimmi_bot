@@ -1,39 +1,47 @@
-import ollama
+import google.generativeai as genai
 from jimmi_bot.config import get_config
 
 class CodeGenerator:
-    """Generiert Python-Code basierend auf einem Benutzer-Prompt mit Ollama."""
+    """Generiert Python-Code basierend auf einem Benutzer-Prompt mit Google Gemini."""
 
     def __init__(self):
         self.config = get_config()
-        self.model = self.config.get("model", "phi3:mini")
-        self.backup_model = self.config.get("backup_model", "gemma2:2b")
+        self.gemini_api_key = self.config.get("gemini_api_key")
+        self.gemini_model_name = self.config.get("gemini_model", "gemini-pro")
+
+        if not self.gemini_api_key:
+            raise ValueError("GEMINI_API_KEY ist in der Konfiguration nicht gesetzt. Bitte setzen Sie es mit 'jimmi-bot config set gemini_api_key YOUR_API_KEY'.")
+        
+        genai.configure(api_key=self.gemini_api_key)
+        self.gemini_model = genai.GenerativeModel(self.gemini_model_name)
 
     def generate(self, prompt: str, history: list = None) -> str:
         """Generiert ausführbaren Python-Code, optional mit Chat-Verlauf."""
         system_prompt = (
-            "Du bist ein Assistent, der ausschließlich Python-Code generiert, um Office-Aufgaben zu lösen. "
-            "Verwende die bereitgestellten Funktionen aus dem `tools`-Modul. Gib NUR den Code aus, keinen Text oder Erklärungen."
-            "Verfügbare Tools sind: sum_excel_column, sort_excel_file, create_bar_chart, say. "
-            "Beispiel: `print(tools.sum_excel_column(file_path='arbeit.xlsx', column='B'))`"
+            "Du bist ein hochproduktiver KI-Assistent, spezialisiert auf die Automatisierung von Office-Aufgaben im DACH-Raum. "
+            "Deine Aufgabe ist es, ausschließlich präzisen und ausführbaren Python-Code zu generieren, um die Benutzeranfrage zu erfüllen. "
+            "Verwende dabei ausschließlich die bereitgestellten Funktionen aus dem `tools`-Modul. "
+            "Gib NUR den Python-Code aus, ohne zusätzlichen Text, Erklärungen oder Markdown-Codeblöcke (z.B. ```python). "
+            "Stelle sicher, dass der generierte Code direkt ausführbar ist und alle notwendigen Argumente für die Tools korrekt übergibt. "
+            "Denke daran, dass du in einem deutschen Office-Kontext agierst und formelle Sprache sowie spezifische DACH-Anforderungen berücksichtigen solltest. "
+            "Verfügbare Tools sind: say, list_files_in_directory, read_text_file, search_string_in_file, sum_excel_column, sort_excel_file, filter_excel_file, read_word_document, read_pdf_document, create_word_document, get_upcoming_ics_events, create_bar_chart, google_search, send_email. "
+            "Beispiel für die Verwendung eines Tools: `print(tools.sum_excel_column(file_path='bericht.xlsx', column='Umsatz'))`"
         )
         
-        messages = [{"role": "system", "content": system_prompt}]
+        messages = []
+        # Gemini API expects alternating roles, so we need to adjust history
         if history:
-            messages.extend(history)
-        messages.append({"role": "user", "content": prompt})
+            for item in history:
+                if item["role"] == "user":
+                    messages.append({"role": "user", "parts": [item["content"]]})
+                elif item["role"] == "model":
+                    messages.append({"role": "model", "parts": [item["content"]]})
+        
+        messages.append({"role": "user", "parts": [system_prompt + "\n\n" + prompt]})
 
         try:
-            response = ollama.chat(model=self.model, messages=messages)
-        except Exception:
-            try:
-                response = ollama.chat(model=self.backup_model, messages=messages)
-            except Exception as e:
-                return f"print(f'Fehler bei der Code-Generierung: Das Modell \'{self.model}\' oder \'{self.backup_model}\' konnte nicht gefunden werden. Bitte stellen Sie sicher, dass Ollama läuft und die Modelle heruntergeladen sind (z.B. \'ollama pull phi3:mini\'). Originalfehler: {e}')"
-
-        code = response["message"]["content"].strip()
-        if code.startswith("```python"):
-            code = code.replace("```python", "").strip()
-        if code.endswith("```"):
-            code = code[:-3].strip()
-        return code
+            response = self.gemini_model.generate_content(messages)
+            code = response.text.strip()
+            return code
+        except Exception as e:
+            return f"print(f'Fehler bei der Code-Generierung durch Gemini: {e}')"

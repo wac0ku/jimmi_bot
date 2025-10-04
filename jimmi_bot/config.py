@@ -8,7 +8,10 @@ CONFIG_FILE = CONFIG_DIR / "config.json"
 DEFAULT_CONFIG = {
     "model": "phi3:mini",
     "backup_model": "gemma2:2b",
-    "consent_required": True
+    "consent_required": True,
+    "gemini_api_key": None,
+    "gemini_model": "gemini-pro",
+    "auto_execute_mode": False
 }
 
 def get_config() -> dict:

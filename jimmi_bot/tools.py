@@ -13,6 +13,7 @@ import docx
 import ics
 from googlesearch import search
 from datetime import datetime, timedelta
+from PyPDF2 import PdfReader
 
 # --- Tool Registry ---
 TOOL_REGISTRY = {}
@@ -119,6 +120,32 @@ def sort_excel_file(file_path: str, by_column: str, output_path: str):
         return f"Ein Fehler ist aufgetreten: {e}"
 
 @register_tool
+def filter_excel_file(file_path: str, column: str, value: str, output_path: str) -> str:
+    """
+    Filtert eine Excel/CSV-Datei basierend auf dem Wert einer Spalte und speichert das Ergebnis.
+    """
+    try:
+        if file_path.endswith('.csv'):
+            df = pd.read_csv(file_path)
+        else:
+            df = pd.read_excel(file_path)
+        
+        df_filtered = df[df[column].astype(str) == value]
+        
+        if output_path.endswith('.csv'):
+            df_filtered.to_csv(output_path, index=False)
+        else:
+            df_filtered.to_excel(output_path, index=False)
+            
+        return f"Datei erfolgreich nach Spalte '{column}' mit Wert '{value}' gefiltert und als '{output_path}' gespeichert."
+    except FileNotFoundError:
+        return "Fehler: Datei nicht gefunden."
+    except KeyError:
+        return f"Fehler: Spalte '{column}' nicht in der Datei gefunden."
+    except Exception as e:
+        return f"Ein Fehler ist aufgetreten: {e}"
+
+@register_tool
 def read_word_document(file_path: str) -> str:
     """
     Liest den gesamten Text aus einem Word-Dokument (.docx).
@@ -128,6 +155,35 @@ def read_word_document(file_path: str) -> str:
         return "\n".join([para.text for para in doc.paragraphs])
     except Exception as e:
         return f"Fehler beim Lesen des Word-Dokuments: {e}"
+
+@register_tool
+def read_pdf_document(file_path: str) -> str:
+    """
+    Liest den gesamten Text aus einem PDF-Dokument.
+    """
+    try:
+        reader = PdfReader(file_path)
+        text = ""
+        for page in reader.pages:
+            text += page.extract_text() + "\n"
+        return text
+    except FileNotFoundError:
+        return "Fehler: PDF-Datei nicht gefunden."
+    except Exception as e:
+        return f"Fehler beim Lesen des PDF-Dokuments: {e}"
+
+@register_tool
+def create_word_document(file_path: str, content: str) -> str:
+    """
+    Erstellt ein neues Word-Dokument (.docx) mit dem angegebenen Inhalt.
+    """
+    try:
+        document = docx.Document()
+        document.add_paragraph(content)
+        document.save(file_path)
+        return f"Word-Dokument erfolgreich als '{file_path}' erstellt."
+    except Exception as e:
+        return f"Fehler beim Erstellen des Word-Dokuments: {e}"
 
 # ==============================================================================
 # --- Kategorie: Kalender & Termine (.ics) ---
@@ -194,3 +250,15 @@ def google_search(query: str, num_results: int = 5) -> list:
         return list(search(query, num_results=num_results))
     except Exception as e:
         return f"Fehler bei der Google-Suche: {e}"
+
+# ==============================================================================
+# --- Kategorie: Kommunikation ---
+# ==============================================================================
+
+@register_tool
+def send_email(to_address: str, subject: str, body: str) -> str:
+    """
+    Simuliert das Senden einer E-Mail an die angegebene Adresse mit Betreff und Inhalt.
+    (Dies ist ein Platzhalter und sendet keine echte E-Mail.)
+    """
+    return f"Simulierte E-Mail gesendet an: {to_address}\nBetreff: {subject}\nInhalt: {body}"

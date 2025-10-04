@@ -68,12 +68,15 @@ def process_prompt(prompt: str, generator: CodeGenerator, history: list = None):
         console.print("[red]Vorgang abgebrochen.[/red]")
         return
 
+    config = get_config()
+    auto_execute = config.get("auto_execute_mode", False)
+
     with console.status("[cyan]Generiere Python-Code...[/cyan]"):
         generated_code = generator.generate(prompt, history=history)
     
     console.print(Panel(generated_code, title="✨ Generierter Code", border_style="green", expand=False))
     
-    if typer.confirm("Soll dieser Code ausgeführt werden?", default=True):
+    if auto_execute or typer.confirm("Soll dieser Code ausgeführt werden?", default=True):
         execute_code(generated_code)
     else:
         console.print("[red]Ausführung abgebrochen.[/red]")
