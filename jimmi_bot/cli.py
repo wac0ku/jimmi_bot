@@ -1,14 +1,13 @@
-"""
-Haupt-CLI-Modul für den Jimmi Bot.
+"Haupt-CLI-Modul für den Jimmi Bot.
 
 Dieses Skript definiert die Befehlszeilenschnittstelle (CLI) des Bots mit Typer.
 Es enthält Befehle zum Ausführen von Aufgaben, für interaktive Chats, Sprachsteuerung,
-Konfiguration und zum Auflisten der verfügbaren Werkzeuge.
-"""
+Konfiguration und zum Auflisten der verfügbaren Werkzeuge."
 import typer
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
+from rich.text import Text
 import speech_recognition as sr
 
 from jimmi_bot.config import get_config, set_config_value
@@ -66,8 +65,21 @@ def run(prompt: str = typer.Argument(..., help="Die auszuführende Aufgabe, z.B.
 
 @app.command(name="interactive")
 def interactive_chat():
-    """Startet einen interaktiven Chat-Modus für einen fortlaufenden Dialog mit dem Bot."""
-    console.print(Panel("[bold green]🤖 Jimmi Bot - Interaktiver Modus[/bold green]\nStellen Sie Fragen oder geben Sie Aufgaben ein. Mit 'exit' beenden.", title="Willkommen"))
+    """
+    Startet einen interaktiven Chat-Modus für einen fortlaufenden Dialog mit dem Bot.
+    """
+    welcome_text = Text(
+        "Willkommen im interaktiven Modus von Jimmi Bot!\n\n"
+        "Stellen Sie Fragen oder geben Sie Aufgaben ein.\n"
+        "Geben Sie 'exit' ein, um den Chat zu beenden.",
+        justify="center"
+    )
+    console.print(Panel(
+        welcome_text,
+        title="[bold blue]🤖 Jimmi Bot - Interaktiver Modus[/bold blue]",
+        border_style="blue",
+        width=80
+    ))
     generator = CodeGenerator()
     history = []
 
@@ -83,10 +95,23 @@ def interactive_chat():
 
 @app.command()
 def voice():
-    """Startet den sprachgesteuerten Modus, um mit dem Bot per Mikrofon zu sprechen."""
+    """
+    Startet den sprachgesteuerten Modus, um mit dem Bot per Mikrofon zu sprechen.
+    """
+    welcome_text = Text(
+        "Willkommen im Sprachmodus von Jimmi Bot!\n\n"
+        "Sagen Sie etwas, um eine Aufgabe zu starten.\n"
+        "Sagen Sie 'exit', um den Sprachmodus zu beenden.",
+        justify="center"
+    )
+    console.print(Panel(
+        welcome_text,
+        title="[bold magenta]🎤 Jimmi Bot - Sprachmodus Aktiv[/bold magenta]",
+        border_style="magenta",
+        width=80
+    ))
     recognizer = sr.Recognizer()
     generator = CodeGenerator()
-    console.print(Panel("[bold magenta]🎤 Sprachmodus Aktiv[/bold magenta]\nSagen Sie etwas. Mit 'exit' beenden.", title="Voice"))
 
     while True:
         try:
@@ -113,20 +138,27 @@ def voice():
 
 @app.command(name="list-tools")
 def list_tools():
-    """Zeigt eine Liste aller verfügbaren Werkzeuge und deren Beschreibungen an."""
-    table = Table(title="Verfügbare Werkzeuge", border_style="cyan")
+    """
+    Zeigt eine Liste aller verfügbaren Werkzeuge und deren Beschreibungen an.
+    """
+    table = Table(title="[bold cyan]Verfügbare Werkzeuge[/bold cyan]", border_style="cyan", show_lines=True)
     table.add_column("Werkzeug", style="bold green", no_wrap=True)
     table.add_column("Beschreibung", style="white")
 
     for name, func in sorted(TOOL_REGISTRY.items()):
-        table.add_row(name, func.__doc__.strip().split('\n')[0])
+        doc_string = func.__doc__.strip() if func.__doc__ else "Keine Beschreibung verfügbar."
+        # Nur die erste Zeile des Docstrings als Beschreibung verwenden
+        description = doc_string.split('\n')[0]
+        table.add_row(name, description)
     
     console.print(table)
 
 @app.command()
-def config(key: str = typer.Argument(..., help="Der Konfigurationsschlüssel, z.B. 'model' oder 'consent_required'."), 
-           value: str = typer.Argument(..., help="Der zu setzende Wert, z.B. 'gpt-4' oder 'False'.")):
-    """Konfiguriert den Bot, z.B. das Sprachmodell oder die Zustimmungsprüfung."""
+def config(key: str = typer.Argument(..., help="Der Konfigurationsschlüssel, z.B. 'model' oder 'consent_required'வுகளை."), 
+           value: str = typer.Argument(..., help="Der zu setzende Wert, z.B. 'gpt-4' oder 'False'.வுகளை.")):
+    """
+    Konfiguriert den Bot, z.B. das Sprachmodell oder die Zustimmungsprüfung.
+    """
     set_config_value(key, value)
     console.print(f"[green]✅ Konfiguration aktualisiert: '{key}' wurde auf '{value}' gesetzt.[/green]")
 
