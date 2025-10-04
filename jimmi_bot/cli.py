@@ -4,20 +4,22 @@ Dieses Skript definiert die Befehlszeilenschnittstelle (CLI) des Bots mit Typer.
 Es enthält Befehle zum Ausführen von Aufgaben, für interaktive Chats, Sprachsteuerung,
 Konfiguration und zum Auflisten der verfügbaren Werkzeuge.
 """
+import sys
 import typer
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 import speech_recognition as sr
-from typing_extensions import Annotated
+
+# Force UTF-8 encoding for stdout on Windows
+if sys.platform == "win32":
+    sys.stdout.reconfigure(encoding='utf-8')
 
 from jimmi_bot.config import get_config, set_config_value
 from jimmi_bot.generator import CodeGenerator
 from jimmi_bot.executor import execute_code
 from jimmi_bot.tools import TOOL_REGISTRY
-
-__version__ = "0.2.0"  # Read from setup.py
 
 app = typer.Typer(
     help="🚀 Jimmi Bot: Ihr produktiver, lokaler KI-Assistent für das Büro. "
@@ -27,15 +29,18 @@ console = Console()
 
 
 @app.callback()
-def main(
-    version: Annotated[bool, typer.Option("--version", help="Show the application's version and exit.")] = False,
-):
+def main():
     """
     Jimmi Bot CLI
     """
-    if version:
-        console.print(f"Jimmi Bot Version: [bold green]{__version__}[/bold green]")
-        raise typer.Exit()
+    pass
+
+@app.command()
+def version():
+    """
+    Show the application's version.
+    """
+    console.print(f"Jimmi Bot Version: [bold green]0.2.0[/bold green]")
 
 def consent_check(prompt: str) -> bool:
     """
