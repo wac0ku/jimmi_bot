@@ -20,6 +20,7 @@ from jimmi_bot.config import get_config, set_config_value
 from jimmi_bot.generator import CodeGenerator
 from jimmi_bot.executor import execute_code
 from jimmi_bot.tools import TOOL_REGISTRY
+from jimmi_bot.gui import start_gui
 
 app = typer.Typer(
     help="🚀 Jimmi Bot: Ihr produktiver, lokaler KI-Assistent für das Büro. "
@@ -34,6 +35,13 @@ def main():
     Jimmi Bot CLI
     """
     pass
+
+@app.command()
+def gui():
+    """Startet die grafische Benutzeroberfläche (GUI) des Jimmi Bots."""
+    console.print("[bold green]Starte die Jimmi Bot GUI...[/bold green]")
+    start_gui()
+
 
 @app.command()
 def version():

@@ -2,7 +2,7 @@
 
 **Jimmi Bot** ist ein intelligenter, lokaler KI-Assistent, der entwickelt wurde, um Ihre täglichen Büroaufgaben zu automatisieren und zu vereinfachen. Er ist schnell, sicher, erweiterbar und kann komplexe Aufgaben durch dynamisch generierten Python-Code lösen.
 
-[![CI](https://github.com/wac0ku/jimmi-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/wac0ku/jimmi-bot/actions/workflows/ci.yml)
+[![CI](https://github.com/wac0ku/jimmi-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/wac0ku/jimmi-bot/actions/workflows/ci.yml) [![Coverage Status](https://coveralls.io/repos/github/wac0ku/jimmi-bot/badge.svg?branch=main)](https://coveralls.io/github/wac0ku/jimmi-bot?branch=main)
 
 ## ✨ Features
 
@@ -14,6 +14,18 @@
 - **🌐 Web-Suche**: Führen Sie Google-Suchen direkt aus der Kommandozeile durch.
 - **🔒 Sicher & Privat**: Läuft zu 100% offline auf Ihrem System. Holt vor jedem potenziellen Dateizugriff Ihre explizite Einwilligung ein.
 - **🔧 Leicht erweiterbar**: Fügen Sie einfach neue Tools hinzu, um die Fähigkeiten des Bots zu erweitern.
+
+### ☁️ Neu: GUI und Cloud-Integration (Gemini API)
+
+Zusätzlich zum lokalen Modus bietet Jimmi Bot jetzt eine optionale, Cloud-erweiterte Funktionalität über eine grafische Benutzeroberfläche (GUI).
+
+- **📎 Clippy-ähnliche GUI**: Starten Sie den Bot mit `jimmi_bot gui` für ein kleines, immer verfügbares Fenster, das über ein System-Tray-Icon zugänglich ist.
+- **🚀 Leistungsstarke Dokumentenverarbeitung**: Nutzen Sie die Power der Google Gemini API für komplexe Aufgaben mit **PDF, XLSX, DOCX und PPTX**-Dateien.
+    - **PDF**: Inhalte zusammenfassen, Text extrahieren, in andere Formate konvertieren.
+    - **XLSX**: Spalten summieren, Daten analysieren, Trends erkennen.
+    - **DOCX**: Dokumente zusammenfassen, Inhalte suchen und ersetzen.
+    - **PPTX**: Folieninhalte extrahieren und zusammenfassen.
+- **🔒 DSGVO-Konform**: Ihre Privatsphäre ist geschützt. Vor jeder Übertragung von Daten an die Gemini API wird Ihre **explizite Zustimmung** eingeholt. Es werden keine Daten ohne Ihre Erlaubnis in der Cloud gespeichert.
 
 ## ⚙️ How it Works
 
