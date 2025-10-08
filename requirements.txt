@@ -1,7 +1,5 @@
 typer
-typer-plugins
 click
-ollama
 openpyxl
 python-docx
 lxml
