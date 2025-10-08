@@ -7,7 +7,7 @@ class CodeGenerator:
     def __init__(self):
         self.config = get_config()
         self.gemini_api_key = self.config.get("gemini_api_key")
-        self.gemini_model_name = self.config.get("gemini_model", "gemini-pro")
+        self.gemini_model_name = self.config.get("gemini_model", "gemini-2.5-pro")
 
         if not self.gemini_api_key:
             raise ValueError("GEMINI_API_KEY ist nicht gesetzt. Bitte setzen Sie es in einer .env-Datei im Format GEMINI_API_KEY='YOUR_API_KEY' oder als Umgebungsvariable.")

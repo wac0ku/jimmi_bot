@@ -80,7 +80,7 @@ def process_document_with_gemini(file_path: str, task_prompt: str, parent_window
         console.print(f"File '{uploaded_file.display_name}' uploaded successfully.")
 
         # 4. Create the model prompt
-        model = genai.GenerativeModel(model_name="models/gemini-1.5-flash")
+        model = genai.GenerativeModel(model_name="models/gemini-2.5-pro")
         prompt = f"{task_prompt}\n\nAnalyze the attached document."
         
         # 5. Make the API call

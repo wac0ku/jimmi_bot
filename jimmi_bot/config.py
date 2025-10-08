@@ -13,7 +13,7 @@ DEFAULT_CONFIG = {
     "model": "phi3:mini",
     "backup_model": "gemma2:2b",
     "consent_required": True,
-    "gemini_model": "gemini-pro",
+    "gemini_model": "gemini-2.5-pro",
     "auto_execute_mode": False
 }
 

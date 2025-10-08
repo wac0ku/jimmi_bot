@@ -41,7 +41,7 @@ Dieses Modul kapselt die gesamte Logik für die Interaktion mit der Gemini API. 
     2.  **Einwilligung**: Ruft `get_user_consent()` auf. Wenn die Zustimmung verweigert wird, bricht die Funktion mit einer entsprechenden Meldung ab.
     3.  **API-Konfiguration**: Ruft `configure_gemini()` auf, um sicherzustellen, dass der API-Schlüssel gültig und konfiguriert ist.
     4.  **Datei-Upload**: Lädt die Datei mit `genai.upload_file(path=file_path)` in den temporären Speicher der Gemini API hoch. Dieser Schritt ist notwendig, damit das Modell auf den Dateiinhalt zugreifen kann.
-    5.  **Modell-Prompt**: Erstellt das `gemini-1.5-flash`-Modell und kombiniert den `task_prompt` des Benutzers mit der hochgeladenen Datei zu einer einzigen Anfrage.
+    5.  **Modell-Prompt**: Erstellt das `gemini-2.5-pro`-Modell und kombiniert den `task_prompt` des Benutzers mit der hochgeladenen Datei zu einer einzigen Anfrage.
     6.  **API-Aufruf**: Sendet die Anfrage mit `model.generate_content()` an die API.
     7.  **Bereinigung**: **Unmittelbar nach Erhalt der Antwort** wird die temporäre Datei mit `genai.delete_file()` wieder vom Google-Server gelöscht. Dies ist ein entscheidender Schritt, um die Datensparsamkeit zu gewährleisten.
     8.  **Rückgabe**: Gibt den von der API generierten Text als Ergebnis zurück.
