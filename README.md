@@ -106,3 +106,12 @@ Nutzen Sie `jimmi_bot list-tools` für eine vollständige und aktuelle Liste.
 ## 🙌 Mitwirken
 
 Beiträge sind willkommen! Wenn Sie Ideen für neue Funktionen haben oder einen Fehler gefunden haben, lesen Sie bitte die [CONTRIBUTING.md](CONTRIBUTING.md) für weitere Informationen.
+
+## 📚 Dokumentation
+
+Eine detailliertere technische Dokumentation finden Sie im `docs/` Verzeichnis:
+
+- **[Haupt-Dokumentation (Englisch)](docs/documentation_en.md)**
+- **[Haupt-Dokumentation (Deutsch)](docs/documentation_de.md)**
+- **[Dokumentation der GUI](docs/documentation_gui_de.md)**: Eine detaillierte Beschreibung der grafischen Benutzeroberfläche.
+- **[Dokumentation der Gemini API Integration](docs/documentation_api_de.md)**: Eine detaillierte Beschreibung der Anbindung an die Gemini API und der DSGVO-Maßnahmen.

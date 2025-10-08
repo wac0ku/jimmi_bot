@@ -115,3 +115,8 @@ Für Entwickler, die Jimmi Bot erweitern oder anpassen möchten:
 ## 🙌 Mitwirken
 
 Beiträge sind herzlich willkommen! Wenn Sie Ideen für neue Funktionen haben, einen Fehler gefunden haben oder zur Verbesserung des Codes beitragen möchten, lesen Sie bitte die [CONTRIBUTING.md](CONTRIBUTING.md) für detaillierte Informationen zum Beitragsprozess.
+
+## 📚 Weiterführende Dokumentation
+
+- **[Dokumentation der GUI](documentation_gui_de.md)**: Eine detaillierte technische Beschreibung der grafischen Benutzeroberfläche.
+- **[Dokumentation der Gemini API Integration](documentation_api_de.md)**: Eine detaillierte technische Beschreibung der Anbindung an die Gemini API und der DSGVO-Maßnahmen.
