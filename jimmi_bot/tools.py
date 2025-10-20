@@ -1,31 +1,37 @@
-"""
-Dieses Modul enthält alle Werkzeuge, die dem Jimmi Bot zur Verfügung stehen.
+"""Dieses Modul enthält alle Werkzeuge, die dem Jimmi Bot zur Verfügung stehen.
 Jedes Werkzeug ist eine Funktion, die mit `@register_tool` dekoriert ist,
 um sie in der globalen `TOOL_REGISTRY` verfügbar zu machen.
 """
+
 import os
-import pandas as pd
-import pyttsx3
-import matplotlib
-matplotlib.use('Agg')  # Non-interactive backend
-import matplotlib.pyplot as plt
+from datetime import datetime, timedelta
+
 import docx
 import ics
+import matplotlib
+import matplotlib.pyplot as plt
+import pandas as pd
+import pyttsx3
 from googlesearch import search
-from datetime import datetime, timedelta
 from PyPDF2 import PdfReader
+
+matplotlib.use("Agg")  # Non-interactive backend
+
 
 # --- Tool Registry ---
 TOOL_REGISTRY = {}
+
 
 def register_tool(func):
     """Ein Dekorator, um eine Funktion als Werkzeug zu registrieren."""
     TOOL_REGISTRY[func.__name__] = func
     return func
 
+
 # ==============================================================================
 # --- Kategorie: Sprachausgabe ---
 # ==============================================================================
+
 
 @register_tool
 def say(text: str):
@@ -38,12 +44,14 @@ def say(text: str):
     engine.runAndWait()
     return "Text wurde ausgesprochen."
 
+
 # ==============================================================================
 # --- Kategorie: Dateiverwaltung ---
 # ==============================================================================
 
+
 @register_tool
-def list_files_in_directory(path: str = '.') -> list:
+def list_files_in_directory(path: str = "."):
     """
     Listet alle Dateien und Ordner im angegebenen Verzeichnis auf.
     Gibt eine Liste von Dateinamen zurück.
@@ -55,29 +63,31 @@ def list_files_in_directory(path: str = '.') -> list:
     except Exception as e:
         return f"Ein Fehler ist aufgetreten: {e}"
 
+
 @register_tool
-def read_text_file(file_path: str) -> str:
+def read_text_file(file_path: str):
     """
     Liest den Inhalt einer Textdatei und gibt ihn als String zurück.
     Ideal für .txt, .md, .py, .csv etc.
     """
     try:
-        with open(file_path, 'r', encoding='utf-8') as f:
+        with open(file_path, "r", encoding="utf-8") as f:
             return f.read()
     except FileNotFoundError:
         return "Fehler: Datei nicht gefunden."
     except Exception as e:
         return f"Ein Fehler ist aufgetreten: {e}"
 
+
 @register_tool
-def search_string_in_file(file_path: str, search_string: str) -> list:
+def search_string_in_file(file_path: str, search_string: str):
     """
     Durchsucht eine Textdatei nach einem bestimmten String und gibt alle Zeilen zurück,
     die den String enthalten.
     """
     found_lines = []
     try:
-        with open(file_path, 'r', encoding='utf-8') as f:
+        with open(file_path, "r", encoding="utf-8") as f:
             for i, line in enumerate(f):
                 if search_string in line:
                     found_lines.append(f"Zeile {i+1}: {line.strip()}")
@@ -87,12 +97,14 @@ def search_string_in_file(file_path: str, search_string: str) -> list:
     except Exception as e:
         return f"Ein Fehler ist aufgetreten: {e}"
 
+
 # ==============================================================================
 # --- Kategorie: Office-Dokumente (Excel, Word) ---
 # ==============================================================================
 
+
 @register_tool
-def sum_excel_column(file_path: str, column: str) -> float:
+def sum_excel_column(file_path: str, column: str):
     """
     Summiert eine Spalte in einer Excel-Datei (.xlsx) mit Pandas.
     """
@@ -105,6 +117,7 @@ def sum_excel_column(file_path: str, column: str) -> float:
         return f"Fehler: Spalte '{column}' nicht in der Datei gefunden."
     except Exception as e:
         return f"Ein Fehler ist aufgetreten: {e}"
+
 
 @register_tool
 def sort_excel_file(file_path: str, by_column: str, output_path: str):
@@ -119,24 +132,25 @@ def sort_excel_file(file_path: str, by_column: str, output_path: str):
     except Exception as e:
         return f"Ein Fehler ist aufgetreten: {e}"
 
+
 @register_tool
-def filter_excel_file(file_path: str, column: str, value: str, output_path: str) -> str:
+def filter_excel_file(file_path: str, column: str, value: str, output_path: str):
     """
     Filtert eine Excel/CSV-Datei basierend auf dem Wert einer Spalte und speichert das Ergebnis.
     """
     try:
-        if file_path.endswith('.csv'):
+        if file_path.endswith(".csv"):
             df = pd.read_csv(file_path)
         else:
             df = pd.read_excel(file_path)
-        
+
         df_filtered = df[df[column].astype(str) == value]
-        
-        if output_path.endswith('.csv'):
+
+        if output_path.endswith(".csv"):
             df_filtered.to_csv(output_path, index=False)
         else:
             df_filtered.to_excel(output_path, index=False)
-            
+
         return f"Datei erfolgreich nach Spalte '{column}' mit Wert '{value}' gefiltert und als '{output_path}' gespeichert."
     except FileNotFoundError:
         return "Fehler: Datei nicht gefunden."
@@ -145,8 +159,9 @@ def filter_excel_file(file_path: str, column: str, value: str, output_path: str)
     except Exception as e:
         return f"Ein Fehler ist aufgetreten: {e}"
 
+
 @register_tool
-def read_word_document(file_path: str) -> str:
+def read_word_document(file_path: str):
     """
     Liest den gesamten Text aus einem Word-Dokument (.docx).
     """
@@ -156,8 +171,9 @@ def read_word_document(file_path: str) -> str:
     except Exception as e:
         return f"Fehler beim Lesen des Word-Dokuments: {e}"
 
+
 @register_tool
-def read_pdf_document(file_path: str) -> str:
+def read_pdf_document(file_path: str):
     """
     Liest den gesamten Text aus einem PDF-Dokument.
     """
@@ -172,8 +188,9 @@ def read_pdf_document(file_path: str) -> str:
     except Exception as e:
         return f"Fehler beim Lesen des PDF-Dokuments: {e}"
 
+
 @register_tool
-def create_word_document(file_path: str, content: str) -> str:
+def create_word_document(file_path: str, content: str):
     """
     Erstellt ein neues Word-Dokument (.docx) mit dem angegebenen Inhalt.
     """
@@ -185,51 +202,63 @@ def create_word_document(file_path: str, content: str) -> str:
     except Exception as e:
         return f"Fehler beim Erstellen des Word-Dokuments: {e}"
 
+
 # ==============================================================================
 # --- Kategorie: Kalender & Termine (.ics) ---
 # ==============================================================================
 
+
 @register_tool
-def get_upcoming_ics_events(file_path: str, days: int = 7) -> list:
+def get_upcoming_ics_events(file_path: str, days: int = 7):
     """
     Liest eine iCalendar-Datei (.ics) und gibt die Termine der nächsten 'days' Tage zurück.
     """
     try:
-        with open(file_path, 'r', encoding='utf-8') as f:
+        with open(file_path, "r", encoding="utf-8") as f:
             cal = ics.Calendar(f.read())
-        
+
         now = datetime.now().astimezone()
         end_date = now + timedelta(days=days)
         upcoming_events = []
 
         for event in cal.events:
             if now < event.begin < end_date:
-                upcoming_events.append(f"{event.begin.strftime('%Y-%m-%d %H:%M')}: {event.name}")
-        
-        return upcoming_events if upcoming_events else "Keine bevorstehenden Termine gefunden."
+                upcoming_events.append(
+                    f"{event.begin.strftime('%Y-%m-%d %H:%M')}: {event.name}"
+                )
+
+        return (
+            upcoming_events
+            if upcoming_events
+            else "Keine bevorstehenden Termine gefunden."
+        )
     except Exception as e:
         return f"Fehler beim Lesen der Kalenderdatei: {e}"
+
 
 # ==============================================================================
 # --- Kategorie: Datenanalyse & Visualisierung ---
 # ==============================================================================
 
+
 @register_tool
-def create_bar_chart(file_path: str, x_column: str, y_column: str, output_image_path: str):
+def create_bar_chart(
+    file_path: str, x_column: str, y_column: str, output_image_path: str
+):
     """
     Erstellt ein Balkendiagramm aus einer Excel/CSV-Datei und speichert es als Bild.
     """
     try:
-        if file_path.endswith('.csv'):
+        if file_path.endswith(".csv"):
             df = pd.read_csv(file_path)
         else:
             df = pd.read_excel(file_path)
-        
+
         plt.figure(figsize=(10, 6))
         plt.bar(df[x_column], df[y_column])
         plt.xlabel(x_column)
         plt.ylabel(y_column)
-        plt.title(f'Balkendiagramm: {y_column} vs {x_column}')
+        plt.title(f"Balkendiagramm: {y_column} vs {x_column}")
         plt.xticks(rotation=45)
         plt.tight_layout()
         plt.savefig(output_image_path)
@@ -237,12 +266,14 @@ def create_bar_chart(file_path: str, x_column: str, y_column: str, output_image_
     except Exception as e:
         return f"Ein Fehler ist aufgetreten: {e}"
 
+
 # ==============================================================================
 # --- Kategorie: Web-Suche ---
 # ==============================================================================
 
+
 @register_tool
-def google_search(query: str, num_results: int = 5) -> list:
+def google_search(query: str, num_results: int = 5):
     """
     Führt eine Google-Suche durch und gibt die Top-Ergebnisse zurück.
     """
@@ -251,12 +282,14 @@ def google_search(query: str, num_results: int = 5) -> list:
     except Exception as e:
         return f"Fehler bei der Google-Suche: {e}"
 
+
 # ==============================================================================
 # --- Kategorie: Kommunikation ---
 # ==============================================================================
 
+
 @register_tool
-def send_email(to_address: str, subject: str, body: str) -> str:
+def send_email(to_address: str, subject: str, body: str):
     """
     Simuliert das Senden einer E-Mail an die angegebene Adresse mit Betreff und Inhalt.
     (Dies ist ein Platzhalter und sendet keine echte E-Mail.)

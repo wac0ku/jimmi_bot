@@ -1,21 +1,2 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-
-# venv
-.venv/
-env/
-venv/
-
-# IDE
-.idea/
-.vscode/
-
-# Build artifacts
-build/
-dist/
-*.egg-info/
-
 # Environment variables
-.env
+*.env

@@ -1,115 +1,123 @@
 
-import tkinter as tk
-from tkinter import scrolledtext, filedialog
-from PIL import Image, ImageDraw
-import pystray
-from rich.console import Console
-from rich.text import Text
+"""Module for the GUI of the bot using Eel."""
+
 import threading
+import eel
+import pystray
+from PIL import Image, ImageDraw
 import os
+import google.generativeai as genai
+import io
+import sys
+from dotenv import load_dotenv
+from jimmi_bot.executor import execute_code
 
-# Local imports
-from jimmi_bot.api_integration import process_document_with_gemini
+load_dotenv()
 
-# Create a console for rich text formatting in the GUI
-console = Console()
+# --- Configuration & Initialization ---
 
-class ClippyApp:
-    def __init__(self, root):
-        self.root = root
-        self.root.title("Jimmi Bot")
-        self.root.geometry("400x300")
-        self.root.attributes("-topmost", True) # Always on top
-        self.root.protocol("WM_DELETE_WINDOW", self.hide_window)
+def configure_gemini():
+    """Configures the Gemini API."""
+    load_dotenv()
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        print("CRITICAL: GEMINI_API_KEY environment variable not set.")
+        # In the GUI, we should show this error message.
+        # For now, it prints to the console where the app was started.
+        return False
+    try:
+        genai.configure(api_key=api_key)
+        return True
+    except Exception as e:
+        print(f"Error configuring Gemini: {e}")
+        return False
 
-        self.create_widgets()
-        self.create_tray_icon()
+# --- Gemini Interaction ---
 
-    def create_widgets(self):
-        # Main frame
-        main_frame = tk.Frame(self.root)
-        main_frame.pack(padx=10, pady=10, fill=tk.BOTH, expand=True)
+def generate_plan_and_code(message):
+    """Generates a plan and code from a user message using Gemini."""
+    if not configure_gemini():
+        return "Error: Gemini API not configured.", ""
 
-        # File Path
-        file_frame = tk.Frame(main_frame)
-        file_frame.pack(fill=tk.X)
-        tk.Label(file_frame, text="File Path:").pack(side=tk.LEFT)
-        self.file_path_entry = tk.Entry(file_frame)
-        self.file_path_entry.pack(side=tk.LEFT, expand=True, fill=tk.X, padx=(5, 0))
-        self.browse_button = tk.Button(file_frame, text="...", command=self.browse_file)
-        self.browse_button.pack(side=tk.RIGHT)
+    model = genai.GenerativeModel('gemini-1.5-pro-latest')
+    
+    # This prompt is crucial for the desired output format.
+    prompt = f"""You are Jimmi Bot, a helpful assistant. 
+    Your goal is to understand the user's request, create a step-by-step plan, and then generate Python code to execute that plan. 
+    The user's request is: '{message}'
 
-        # Task Prompt
-        tk.Label(main_frame, text="Task:").pack(anchor=tk.W, pady=(5, 0))
-        self.task_entry = tk.Entry(main_frame)
-        self.task_entry.pack(fill=tk.X)
-        self.task_entry.insert(0, "Summarize the document.")
+    You must respond in the following format, using the exact markers:
+    [PLAN]
+    1. Step one of the plan.
+    2. Step two, etc.
+    [CODE]
+    # Your python code here
+    # The code should use the available tools.
+    """
 
-        # Submit Button
-        self.submit_button = tk.Button(main_frame, text="Run Task", command=self.run_task)
-        self.submit_button.pack(pady=5)
-
-        # Output Area
-        tk.Label(main_frame, text="Result:").pack(anchor=tk.W, pady=(5, 0))
-        self.output_text = scrolledtext.ScrolledText(main_frame, wrap=tk.WORD, state=tk.DISABLED, height=10)
-        self.output_text.pack(fill=tk.BOTH, expand=True)
-
-    def browse_file(self):
-        file_path = filedialog.askopenfilename(
-            title="Select a file",
-            filetypes=([
-                ("Office Documents", "*.pdf *.xlsx *.docx *.pptx"),
-                ("All files", "*.*"),
-            ])
-        )
-        if file_path:
-            self.file_path_entry.delete(0, tk.END)
-            self.file_path_entry.insert(0, file_path)
-
-    def run_task(self):
-        file_path = self.file_path_entry.get()
-        task = self.task_entry.get()
-
-        if not file_path or not task:
-            self.display_result("Error: File path and task are required.", "red")
-            return
-
-        self.display_result("Processing... Please wait.", "blue")
-        self.submit_button.config(state=tk.DISABLED)
-
-        # Run API call in a separate thread to keep the GUI responsive
-        threading.Thread(
-            target=self.process_in_background,
-            args=(file_path, task)
-        ).start()
-
-    def process_in_background(self, file_path, task):
-        result = process_document_with_gemini(file_path, task, self.root)
+    try:
+        response = model.generate_content(prompt)
+        text = response.text
         
-        # Schedule the result display back on the main GUI thread
-        self.root.after(0, self.display_result, result)
-        self.root.after(0, lambda: self.submit_button.config(state=tk.NORMAL))
+        plan_start = text.find('[PLAN]') + len('[PLAN]')
+        code_start = text.find('[CODE]')
+        plan = text[plan_start:code_start].strip()
 
-    def display_result(self, text, color="black"):
-        self.output_text.config(state=tk.NORMAL)
-        self.output_text.delete(1.0, tk.END)
+        code_start += len('[CODE]')
+        code = text[code_start:].strip()
+
+        return plan, code
+    except Exception as e:
+        print(f"Error calling Gemini API: {e}")
+        return f"Error: {e}", ""
+
+# --- Eel Exposed Functions ---
+
+@eel.expose
+def handle_user_message(message):
+    """Handles user messages from the GUI."""
+    eel.addBotMessage("Understood. I'm creating a plan...")
+    
+    plan, code = generate_plan_and_code(message)
+    
+    eel.updatePlan(plan)
+    eel.updateCode(code)
+
+    if code:
+        eel.addBotMessage("Plan created. Now executing the code...")
         
-        # Use Rich to handle Markdown-like formatting and convert to Tkinter tags
-        rich_text = Text.from_markup(text)
-        self.output_text.insert(tk.END, str(rich_text))
-        self.output_text.config(state=tk.DISABLED)
+        # Capture the output of the executed code
+        old_stdout = sys.stdout
+        redirected_output = sys.stdout = io.StringIO()
+        
+        try:
+            execute_code(code)
+        finally:
+            sys.stdout = old_stdout
+
+        result = redirected_output.getvalue()
+        if not result:
+            result = "Code executed successfully. No output."
+        
+        eel.addBotMessage(result)
+    else:
+        eel.addBotMessage("I couldn't generate the code for your request. Please try again.")
+
+# --- GUI Application Class ---
+
+class GuiApp:
+    """GUI Application using Eel."""
+    def __init__(self):
+        self.icon = None
 
     def create_tray_icon(self):
-        """Creates and runs the system tray icon in a separate thread."""
+        """Creates and runs the system tray icon."""
         image = self.create_icon_image()
         menu = pystray.Menu(
-            pystray.MenuItem("Show", self.show_window, default=True),
-            pystray.MenuItem("Quit", self.quit_app)
+            pystray.MenuItem("Quit", self.quit_app),
         )
         self.icon = pystray.Icon("jimmi_bot", image, "Jimmi Bot", menu)
-        
-        # Run the icon in a non-blocking way
-        threading.Thread(target=self.icon.run, daemon=True).start()
+        self.icon.run()
 
     def create_icon_image(self):
         """Creates a simple placeholder image for the tray icon."""
@@ -123,22 +131,32 @@ class ClippyApp:
         dc.rectangle((0, height // 2, width // 2, height), fill=color1)
         return image
 
-    def show_window(self):
-        self.root.deiconify() # Un-hides the window
-        self.root.lift()
-        self.root.focus_force()
-
-    def hide_window(self):
-        self.root.withdraw() # Hides the window
-
     def quit_app(self):
-        self.icon.stop()
-        self.root.quit()
+        """Quits the application."""
+        if self.icon:
+            self.icon.stop()
+        # This might not be the cleanest way, but it ensures the app closes.
+        os._exit(0)
+
+    def start(self):
+        """Starts the Eel GUI and the tray icon."""
+        eel.init('jimmi_bot/web')
+
+        tray_thread = threading.Thread(target=self.create_tray_icon)
+        tray_thread.daemon = True
+        tray_thread.start()
+
+        try:
+            eel.start('main.html', size=(600, 800))
+        except (SystemExit, MemoryError, KeyboardInterrupt):
+            # This will be caught on closing the window. Now we exit gracefully.
+            self.quit_app()
 
 def start_gui():
-    root = tk.Tk()
-    app = ClippyApp(root)
-    root.mainloop()
+    """Starts the GUI."""
+    load_dotenv()
+    app = GuiApp()
+    app.start()
 
 if __name__ == "__main__":
     start_gui()

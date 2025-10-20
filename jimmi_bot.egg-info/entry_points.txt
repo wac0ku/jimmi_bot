@@ -1,0 +1,2 @@
+[console_scripts]
+jimmi_bot = jimmi_bot.cli:app

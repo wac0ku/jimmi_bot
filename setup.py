@@ -1,4 +1,6 @@
-from setuptools import setup, find_packages
+"""Setup script for the jimmi_bot package."""
+
+from setuptools import find_packages, setup
 
 with open("README.md", "r", encoding="utf-8") as fh:
     long_description = fh.read()
@@ -10,20 +12,20 @@ setup(
     name="jimmi-bot",
     version="0.2.0",
     author="Leon Gajtner",
-    author_email="leon.gajtner@example.com",
+    author_email="l.gajtner@gmail.com",
     description="Ein schneller, lokaler KI-Chat-Bot zur Lösung von Office-Problemen.",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/wac0ku/jimmi-bot", # Platzhalter
+    url="https://github.com/wac0ku/jimmi_bot",  # Platzhalter
     packages=find_packages(),
     install_requires=requirements,
-    python_requires='>=3.10',
+    python_requires=">=3.10",
     entry_points={
-        'console_scripts': [
-            'jimmi_bot = jimmi_bot.cli:app',
+        "console_scripts": [
+            "jimmi_bot = jimmi_bot.cli:app",
         ],
-        'jimmi_bot.commands': [],
-        'jimmi_bot.tools': [],
+        "jimmi_bot.commands": [],
+        "jimmi_bot.tools": [],
     },
     classifiers=[
         "Programming Language :: Python :: 3",

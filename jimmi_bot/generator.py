@@ -1,5 +1,9 @@
+"Module for code generation."
+
 import google.generativeai as genai
+
 from jimmi_bot.config import get_config
+
 
 class CodeGenerator:
     """Generiert Python-Code basierend auf einem Benutzer-Prompt mit Google Gemini."""
@@ -10,8 +14,10 @@ class CodeGenerator:
         self.gemini_model_name = self.config.get("gemini_model", "gemini-2.5-pro")
 
         if not self.gemini_api_key:
-            raise ValueError("GEMINI_API_KEY ist nicht gesetzt. Bitte setzen Sie es in einer .env-Datei im Format GEMINI_API_KEY='YOUR_API_KEY' oder als Umgebungsvariable.")
-        
+            raise ValueError(
+                "GEMINI_API_KEY ist nicht gesetzt. Bitte setzen Sie es in einer .env-Datei im Format GEMINI_API_KEY='YOUR_API_KEY' oder als Umgebungsvariable."
+            )
+
         genai.configure(api_key=self.gemini_api_key)
         self.gemini_model = genai.GenerativeModel(self.gemini_model_name)
 
@@ -27,7 +33,7 @@ class CodeGenerator:
             "Verfügbare Tools sind: say, list_files_in_directory, read_text_file, search_string_in_file, sum_excel_column, sort_excel_file, filter_excel_file, read_word_document, read_pdf_document, create_word_document, get_upcoming_ics_events, create_bar_chart, google_search, send_email. "
             "Beispiel für die Verwendung eines Tools: `print(tools.sum_excel_column(file_path='bericht.xlsx', column='Umsatz'))`"
         )
-        
+
         messages = []
         # Gemini API expects alternating roles, so we need to adjust history
         if history:
@@ -36,7 +42,7 @@ class CodeGenerator:
                     messages.append({"role": "user", "parts": [item["content"]]})
                 elif item["role"] == "model":
                     messages.append({"role": "model", "parts": [item["content"]]})
-        
+
         messages.append({"role": "user", "parts": [system_prompt + "\n\n" + prompt]})
 
         try:
