@@ -1,21 +1,17 @@
-# Python
+# Environment variables
+*.env
+
+# Python cache
 __pycache__/
-*.py[cod]
-*$py.class
+*.pyc
 
-# venv
-.venv/
-env/
-venv/
+# Pytest cache
+.pytest_cache/
 
-# IDE
-.idea/
-.vscode/
-
-# Build artifacts
+# Distribution / packaging
 build/
 dist/
 *.egg-info/
 
-# Environment variables
-.env
+# Node.js dependencies
+node_modules/
