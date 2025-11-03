@@ -3,6 +3,8 @@
 
 # Python
 __pycache__/
+/__pycache__/
+tests/__pycache__/
 *.pyc
 *.pyo
 *.pyd
@@ -16,6 +18,11 @@ env/
 
 # Node
 node_modules/
+chatbot-gui/gemini-chatbot/.next/
+chatbot-gui/gemini-chatbot/node_modules/
+chatbot-gui/gemini-chatbot/package-lock.json
+chatbot-gui/gemini-chatbot/pnpm-lock.yaml
+chatbot-gui/gemini-chatbot/out/
 
 # IDE
 .vscode/
