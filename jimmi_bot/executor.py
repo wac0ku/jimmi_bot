@@ -1,15 +1,24 @@
 """Module for executing code."""
 
+import io
+import contextlib
 from jimmi_bot.tools import TOOL_REGISTRY
 
 
-def execute_code(code: str):
+def execute_code(code: str) -> str:
     """
     Führt den generierten Python-Code in einem Namespace aus, der nur
-    die registrierten Tools und die print-Funktion enthält.
+    die registrierten Tools und die print-Funktion enthält, und fängt die Ausgabe ab.
     """
-    # Der Namespace ist absichtlich eingeschränkt, um die Sicherheit zu erhöhen.
-    namespace = {"tools": TOOL_REGISTRY, "print": print}
+    output_buffer = io.StringIO()
+    namespace = {"tools": TOOL_REGISTRY}
+
+    def custom_print(*args, **kwargs):
+        """Leitet print-Ausgaben in den Buffer um."""
+        print(*args, file=output_buffer, **kwargs)
+
+    namespace['print'] = custom_print
+
     try:
         # Wir wrappen den Code in eine Funktion, um `return` handhaben zu können
         # und führen ihn dann aus. Das Ergebnis wird, falls vorhanden, ausgegeben.
@@ -20,7 +29,9 @@ def execute_code(code: str):
             namespace,
         )
         if namespace.get("result") is not None:
-            print(namespace["result"])
+            custom_print(namespace["result"])
 
     except Exception as e:
-        print(f"Fehler bei der Ausführung des Codes: {e}")
+        custom_print(f"Fehler bei der Ausführung des Codes: {e}")
+    
+    return output_buffer.getvalue()

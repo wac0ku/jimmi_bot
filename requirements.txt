@@ -20,3 +20,4 @@ pystray
 pillow
 cryptography
 eel
+Flask
