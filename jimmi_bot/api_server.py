@@ -1,10 +1,11 @@
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from jimmi_bot.generator import CodeGenerator
-from jimmi_bot.executor import execute_code
+from jimmi_bot.executor import execute_tool_call
 
 app = Flask(__name__)
-CORS(app)  # Enable CORS for all routes
+# Restrict CORS to the frontend's development server address
+CORS(app, resources={r"/chat": {"origins": "http://localhost:3000"}})
 
 generator = CodeGenerator()
 
@@ -21,11 +22,15 @@ def chat():
     if not prompt:
         return jsonify({"error": "Prompt is required"}), 400
 
-    # Generate code
-    generated_code = generator.generate(prompt, history=history)
+    # Generate a tool call JSON
+    tool_call_json = generator.generate(prompt, history=history)
 
-    # Execute code and capture output
-    execution_result = execute_code(generated_code)
+    # Execute the tool call and capture the output
+    execution_result = execute_tool_call(tool_call_json)
+
+    # The model's response in the history should be the tool's output
+    history.append({"role": "user", "content": prompt})
+    history.append({"role": "model", "content": execution_result})
 
     return jsonify({"response": execution_result})
 

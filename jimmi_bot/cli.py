@@ -14,8 +14,10 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
+from rich.json import JSON
+
 from jimmi_bot.config import get_config, set_config_value
-from jimmi_bot.executor import execute_code
+from jimmi_bot.executor import execute_tool_call
 from jimmi_bot.generator import CodeGenerator
 from jimmi_bot.gui import start_gui
 from jimmi_bot.tools import TOOL_REGISTRY
@@ -78,33 +80,38 @@ def consent_check(prompt: str) -> bool:
 
 def process_prompt(prompt: str, generator: CodeGenerator, history: list = None):
     """
-    Verarbeitet einen einzelnen Prompt: Code generieren, anzeigen und zur Ausführung anbieten.
+    Verarbeitet einen einzelnen Prompt: Tool-Aufruf generieren, anzeigen und ausführen.
     """
     if not consent_check(prompt):
         console.print("[red]Vorgang abgebrochen.[/red]")
-        return
+        return None, None  # Return None to signify abortion
 
     config = get_config()
     auto_execute = config.get("auto_execute_mode", False)
 
-    with console.status("[cyan]Generiere Python-Code...[/cyan]"):
-        generated_code = generator.generate(prompt, history=history)
+    with console.status("[cyan]Analysiere Anfrage und wähle Werkzeug...[/cyan]"):
+        tool_call_json = generator.generate(prompt, history=history)
 
+    # Pretty print the JSON for the user
     console.print(
         Panel(
-            generated_code,
-            title="✨ Generierter Code",
+            JSON(tool_call_json),
+            title="✨ Geplanter Werkzeug-Aufruf",
             border_style="green",
             expand=False,
         )
     )
 
     if auto_execute or typer.confirm(
-        "Soll dieser Code ausgeführt werden?", default=True
+        "Soll dieser Werkzeug-Aufruf ausgeführt werden?", default=True
     ):
-        execute_code(generated_code)
+        with console.status("[cyan]Führe Werkzeug aus...[/cyan]"):
+            result = execute_tool_call(tool_call_json)
+        console.print(Panel(str(result), title="✅ Ergebnis", border_style="green"))
+        return tool_call_json, result
     else:
         console.print("[red]Ausführung abgebrochen.[/red]")
+        return tool_call_json, None
 
 
 @app.command()
@@ -145,9 +152,15 @@ def interactive_chat():
         prompt = console.input("[bold blue]Du:[/bold blue] ")
         if prompt.lower() == "exit":
             break
-        process_prompt(prompt, generator, history)
+
+        tool_call_json, result = process_prompt(prompt, generator, history)
+
+        # Add user prompt and tool output to history for context
         history.append({"role": "user", "content": prompt})
-        # Simples Kontext-Management: Behält die letzten 2 Interaktionen
+        if result is not None:
+            history.append({"role": "model", "content": result})
+        
+        # Simple context management: Keep the last 2 interactions (user + model)
         if len(history) > 4:
             history = history[-4:]
 

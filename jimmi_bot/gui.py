@@ -1,60 +1,32 @@
-import os
-from flask import Flask, send_from_directory, request, Response
-import google.generativeai as genai
+"""
+Dieses Modul dient als einfacher statischer Webserver für die Bereitstellung
+der gebauten Next.js-Frontend-Anwendung.
+"""
 
+from flask import Flask, send_from_directory
+
+# Das Flask-App-Objekt wird so konfiguriert, dass es die statischen Dateien
+# aus dem 'out'-Verzeichnis der Next.js-App bereitstellt.
 app = Flask(__name__, static_folder='../../chatbot-gui/gemini-chatbot/out', static_url_path='/')
-
-def configure_gemini():
-    """Configures the Gemini API."""
-    api_key = os.environ.get("GEMINI_API_KEY")
-    if not api_key:
-        print("CRITICAL: GEMINI_API_KEY environment variable not set.")
-        return False
-    try:
-        genai.configure(api_key=api_key)
-        return True
-    except Exception as e:
-        print(f"Error configuring Gemini: {e}")
-        return False
 
 @app.route('/')
 def index():
+    """Stellt die Haupt-HTML-Datei der Anwendung bereit."""
     return send_from_directory(app.static_folder, 'index.html')
 
 @app.route('/<path:path>')
 def serve(path):
+    """Stellt alle anderen statischen Assets wie JS, CSS, Bilder etc. bereit."""
     return send_from_directory(app.static_folder, path)
 
-@app.route('/api/chat', methods=['POST'])
-def chat():
-    data = request.json
-    messages = data.get('messages', [])
-
-    if not configure_gemini():
-        return Response("Gemini API not configured.", status=500)
-
-    model = genai.GenerativeModel('gemini-1.5-pro-latest')
-
-    # Simplified prompt for now
-    prompt = "\n".join([m['content'] for m in messages if m['role'] == 'user'])
-
-    def generate():
-        try:
-            response = model.generate_content(prompt, stream=True)
-            for chunk in response:
-                if chunk.text:
-                    # The Vercel AI SDK expects a specific format.
-                    # 0:"chunk-text"
-                    yield f'0:"{chunk.text}"\n'
-        except Exception as e:
-            print(f"Error during generation: {e}")
-            yield f'0:"Error: {e}"\n'
-
-    return Response(generate(), mimetype='text/plain')
-
 def start_gui():
-    """Starts the GUI."""
-    app.run(port=5001, debug=False)
+    """
+    Startet den statischen Flask-Server für die GUI.
+    Dieser Server läuft auf Port 5002, um Konflikte mit dem API-Server (5001) zu vermeiden.
+    """
+    print("Starte den statischen GUI-Server auf http://localhost:5002")
+    # debug=False ist für eine Produktionsumgebung sicherer.
+    app.run(port=5002, debug=False)
 
 if __name__ == "__main__":
     start_gui()

@@ -1,10 +1,16 @@
 """Dieses Modul enthält alle Werkzeuge, die dem Jimmi Bot zur Verfügung stehen.
 Jedes Werkzeug ist eine Funktion, die mit `@register_tool` dekoriert ist,
 um sie in der globalen `TOOL_REGISTRY` verfügbar zu machen.
+
+Sicherheits-Sandbox:
+Alle Dateisystemoperationen sind auf ein sicheres Arbeitsverzeichnis beschränkt,
+um Path-Traversal-Angriffe und den Zugriff auf beliebige Systemdateien zu verhindern.
 """
 
 import os
 from datetime import datetime, timedelta
+from pathlib import Path
+import re
 
 import docx
 import ics
@@ -16,6 +22,33 @@ from googlesearch import search
 from PyPDF2 import PdfReader
 
 matplotlib.use("Agg")  # Non-interactive backend
+
+# --- Sicherheits-Sandbox-Konfiguration ---
+# Alle Dateioperationen sind auf dieses Verzeichnis beschränkt.
+SAFE_WORKDIR = Path.home() / ".jimmi_bot" / "workspace"
+SAFE_WORKDIR.mkdir(parents=True, exist_ok=True)
+
+
+def _secure_path(filename: str) -> Path:
+    """
+    Validiert einen Dateinamen und stellt sicher, dass er sich innerhalb des
+    sicheren Arbeitsverzeichnisses befindet. Verhindert Path Traversal.
+    """
+    if not filename or ".." in filename or filename.startswith("/"):
+        raise ValueError(
+            f"Ungültiger Dateiname: '{filename}'. Pfad darf nicht absolut sein oder '..' enthalten."
+        )
+    
+    # Erstellt den vollständigen, absoluten Pfad
+    abs_path = SAFE_WORKDIR.joinpath(filename).resolve()
+
+    # Stellt sicher, dass der resultierende Pfad immer noch im SAFE_WORKDIR liegt
+    if SAFE_WORKDIR not in abs_path.parents and abs_path != SAFE_WORKDIR:
+        raise PermissionError(
+            f"Zugriff verweigert: Der Pfad '{filename}' liegt außerhalb des sicheren Arbeitsverzeichnisses."
+        )
+    
+    return abs_path
 
 
 # --- Tool Registry ---
@@ -53,11 +86,14 @@ def say(text: str):
 @register_tool
 def list_files_in_directory(path: str = "."):
     """
-    Listet alle Dateien und Ordner im angegebenen Verzeichnis auf.
+    Listet alle Dateien und Ordner im angegebenen Verzeichnis innerhalb des sicheren Arbeitsbereichs auf.
     Gibt eine Liste von Dateinamen zurück.
     """
     try:
-        return os.listdir(path)
+        secure_dir = _secure_path(path)
+        return os.listdir(secure_dir)
+    except (ValueError, PermissionError) as e:
+        return f"Sicherheitsfehler: {e}"
     except FileNotFoundError:
         return "Fehler: Verzeichnis nicht gefunden."
     except Exception as e:
@@ -67,12 +103,14 @@ def list_files_in_directory(path: str = "."):
 @register_tool
 def read_text_file(file_path: str):
     """
-    Liest den Inhalt einer Textdatei und gibt ihn als String zurück.
-    Ideal für .txt, .md, .py, .csv etc.
+    Liest den Inhalt einer Textdatei im sicheren Arbeitsbereich und gibt ihn als String zurück.
     """
     try:
-        with open(file_path, "r", encoding="utf-8") as f:
+        secure_file = _secure_path(file_path)
+        with open(secure_file, "r", encoding="utf-8") as f:
             return f.read()
+    except (ValueError, PermissionError) as e:
+        return f"Sicherheitsfehler: {e}"
     except FileNotFoundError:
         return "Fehler: Datei nicht gefunden."
     except Exception as e:
@@ -82,16 +120,18 @@ def read_text_file(file_path: str):
 @register_tool
 def search_string_in_file(file_path: str, search_string: str):
     """
-    Durchsucht eine Textdatei nach einem bestimmten String und gibt alle Zeilen zurück,
-    die den String enthalten.
+    Durchsucht eine Textdatei im sicheren Arbeitsbereich nach einem String.
     """
-    found_lines = []
     try:
-        with open(file_path, "r", encoding="utf-8") as f:
+        secure_file = _secure_path(file_path)
+        found_lines = []
+        with open(secure_file, "r", encoding="utf-8") as f:
             for i, line in enumerate(f):
                 if search_string in line:
                     found_lines.append(f"Zeile {i+1}: {line.strip()}")
         return found_lines if found_lines else "String nicht gefunden."
+    except (ValueError, PermissionError) as e:
+        return f"Sicherheitsfehler: {e}"
     except FileNotFoundError:
         return "Fehler: Datei nicht gefunden."
     except Exception as e:
@@ -106,11 +146,14 @@ def search_string_in_file(file_path: str, search_string: str):
 @register_tool
 def sum_excel_column(file_path: str, column: str):
     """
-    Summiert eine Spalte in einer Excel-Datei (.xlsx) mit Pandas.
+    Summiert eine Spalte in einer Excel-Datei (.xlsx) im sicheren Arbeitsbereich.
     """
     try:
-        df = pd.read_excel(file_path)
+        secure_file = _secure_path(file_path)
+        df = pd.read_excel(secure_file)
         return df[column].sum()
+    except (ValueError, PermissionError) as e:
+        return f"Sicherheitsfehler: {e}"
     except FileNotFoundError:
         return "Fehler: Excel-Datei nicht gefunden."
     except KeyError:
@@ -122,13 +165,17 @@ def sum_excel_column(file_path: str, column: str):
 @register_tool
 def sort_excel_file(file_path: str, by_column: str, output_path: str):
     """
-    Sortiert eine Excel-Datei nach einer Spalte und speichert das Ergebnis.
+    Sortiert eine Excel-Datei nach einer Spalte und speichert das Ergebnis im sicheren Arbeitsbereich.
     """
     try:
-        df = pd.read_excel(file_path)
+        secure_input = _secure_path(file_path)
+        secure_output = _secure_path(output_path)
+        df = pd.read_excel(secure_input)
         df_sorted = df.sort_values(by=by_column)
-        df_sorted.to_excel(output_path, index=False)
+        df_sorted.to_excel(secure_output, index=False)
         return f"Datei erfolgreich nach '{by_column}' sortiert und als '{output_path}' gespeichert."
+    except (ValueError, PermissionError) as e:
+        return f"Sicherheitsfehler: {e}"
     except Exception as e:
         return f"Ein Fehler ist aufgetreten: {e}"
 
@@ -136,22 +183,27 @@ def sort_excel_file(file_path: str, by_column: str, output_path: str):
 @register_tool
 def filter_excel_file(file_path: str, column: str, value: str, output_path: str):
     """
-    Filtert eine Excel/CSV-Datei basierend auf dem Wert einer Spalte und speichert das Ergebnis.
+    Filtert eine Excel/CSV-Datei im sicheren Arbeitsbereich und speichert das Ergebnis.
     """
     try:
-        if file_path.endswith(".csv"):
-            df = pd.read_csv(file_path)
+        secure_input = _secure_path(file_path)
+        secure_output = _secure_path(output_path)
+
+        if str(secure_input).endswith(".csv"):
+            df = pd.read_csv(secure_input)
         else:
-            df = pd.read_excel(file_path)
+            df = pd.read_excel(secure_input)
 
         df_filtered = df[df[column].astype(str) == value]
 
-        if output_path.endswith(".csv"):
-            df_filtered.to_csv(output_path, index=False)
+        if str(secure_output).endswith(".csv"):
+            df_filtered.to_csv(secure_output, index=False)
         else:
-            df_filtered.to_excel(output_path, index=False)
+            df_filtered.to_excel(secure_output, index=False)
 
         return f"Datei erfolgreich nach Spalte '{column}' mit Wert '{value}' gefiltert und als '{output_path}' gespeichert."
+    except (ValueError, PermissionError) as e:
+        return f"Sicherheitsfehler: {e}"
     except FileNotFoundError:
         return "Fehler: Datei nicht gefunden."
     except KeyError:
@@ -163,11 +215,14 @@ def filter_excel_file(file_path: str, column: str, value: str, output_path: str)
 @register_tool
 def read_word_document(file_path: str):
     """
-    Liest den gesamten Text aus einem Word-Dokument (.docx).
+    Liest den gesamten Text aus einem Word-Dokument (.docx) im sicheren Arbeitsbereich.
     """
     try:
-        doc = docx.Document(file_path)
+        secure_file = _secure_path(file_path)
+        doc = docx.Document(secure_file)
         return "\n".join([para.text for para in doc.paragraphs])
+    except (ValueError, PermissionError) as e:
+        return f"Sicherheitsfehler: {e}"
     except Exception as e:
         return f"Fehler beim Lesen des Word-Dokuments: {e}"
 
@@ -175,14 +230,17 @@ def read_word_document(file_path: str):
 @register_tool
 def read_pdf_document(file_path: str):
     """
-    Liest den gesamten Text aus einem PDF-Dokument.
+    Liest den gesamten Text aus einem PDF-Dokument im sicheren Arbeitsbereich.
     """
     try:
-        reader = PdfReader(file_path)
+        secure_file = _secure_path(file_path)
+        reader = PdfReader(secure_file)
         text = ""
         for page in reader.pages:
             text += page.extract_text() + "\n"
         return text
+    except (ValueError, PermissionError) as e:
+        return f"Sicherheitsfehler: {e}"
     except FileNotFoundError:
         return "Fehler: PDF-Datei nicht gefunden."
     except Exception as e:
@@ -192,13 +250,16 @@ def read_pdf_document(file_path: str):
 @register_tool
 def create_word_document(file_path: str, content: str):
     """
-    Erstellt ein neues Word-Dokument (.docx) mit dem angegebenen Inhalt.
+    Erstellt ein neues Word-Dokument (.docx) im sicheren Arbeitsbereich.
     """
     try:
+        secure_file = _secure_path(file_path)
         document = docx.Document()
         document.add_paragraph(content)
-        document.save(file_path)
+        document.save(secure_file)
         return f"Word-Dokument erfolgreich als '{file_path}' erstellt."
+    except (ValueError, PermissionError) as e:
+        return f"Sicherheitsfehler: {e}"
     except Exception as e:
         return f"Fehler beim Erstellen des Word-Dokuments: {e}"
 
@@ -211,10 +272,11 @@ def create_word_document(file_path: str, content: str):
 @register_tool
 def get_upcoming_ics_events(file_path: str, days: int = 7):
     """
-    Liest eine iCalendar-Datei (.ics) und gibt die Termine der nächsten 'days' Tage zurück.
+    Liest eine iCalendar-Datei (.ics) im sicheren Arbeitsbereich und gibt Termine zurück.
     """
     try:
-        with open(file_path, "r", encoding="utf-8") as f:
+        secure_file = _secure_path(file_path)
+        with open(secure_file, "r", encoding="utf-8") as f:
             cal = ics.Calendar(f.read())
 
         now = datetime.now().astimezone()
@@ -232,6 +294,8 @@ def get_upcoming_ics_events(file_path: str, days: int = 7):
             if upcoming_events
             else "Keine bevorstehenden Termine gefunden."
         )
+    except (ValueError, PermissionError) as e:
+        return f"Sicherheitsfehler: {e}"
     except Exception as e:
         return f"Fehler beim Lesen der Kalenderdatei: {e}"
 
@@ -246,13 +310,16 @@ def create_bar_chart(
     file_path: str, x_column: str, y_column: str, output_image_path: str
 ):
     """
-    Erstellt ein Balkendiagramm aus einer Excel/CSV-Datei und speichert es als Bild.
+    Erstellt ein Balkendiagramm aus einer Excel/CSV-Datei und speichert es im sicheren Arbeitsbereich.
     """
     try:
-        if file_path.endswith(".csv"):
-            df = pd.read_csv(file_path)
+        secure_input = _secure_path(file_path)
+        secure_output = _secure_path(output_image_path)
+
+        if str(secure_input).endswith(".csv"):
+            df = pd.read_csv(secure_input)
         else:
-            df = pd.read_excel(file_path)
+            df = pd.read_excel(secure_input)
 
         plt.figure(figsize=(10, 6))
         plt.bar(df[x_column], df[y_column])
@@ -261,8 +328,10 @@ def create_bar_chart(
         plt.title(f"Balkendiagramm: {y_column} vs {x_column}")
         plt.xticks(rotation=45)
         plt.tight_layout()
-        plt.savefig(output_image_path)
+        plt.savefig(secure_output)
         return f"Diagramm erfolgreich als '{output_image_path}' gespeichert."
+    except (ValueError, PermissionError) as e:
+        return f"Sicherheitsfehler: {e}"
     except Exception as e:
         return f"Ein Fehler ist aufgetreten: {e}"
 
@@ -276,8 +345,13 @@ def create_bar_chart(
 def google_search(query: str, num_results: int = 5):
     """
     Führt eine Google-Suche durch und gibt die Top-Ergebnisse zurück.
+    Verhindert die Verwendung von URLs, um SSRF-Risiken zu minimieren.
     """
+    # SSRF-Mitigation: Prüfen, ob die Anfrage wie eine URL aussieht.
+    if re.match(r"^\s*https?://", query, re.IGNORECASE):
+        return "Sicherheitsfehler: Direkte URL-Anfragen sind in der Suche nicht erlaubt."
     try:
+        # Die 'search' Funktion gibt einen Generator zurück, wir konvertieren ihn in eine Liste.
         return list(search(query, num_results=num_results))
     except Exception as e:
         return f"Fehler bei der Google-Suche: {e}"
