@@ -65,16 +65,21 @@ def register_tool(func):
 # --- Kategorie: Sprachausgabe ---
 # ==============================================================================
 
+_tts_engine = None
 
 @register_tool
 def say(text: str):
     """
     Spricht den gegebenen Text über die Lautsprecher aus.
     Nützlich für akustische Benachrichtigungen oder Zusammenfassungen.
+    Initialisiert die Text-to-Speech-Engine bei der ersten Verwendung (Lazy Loading).
     """
-    engine = pyttsx3.init()
-    engine.say(text)
-    engine.runAndWait()
+    global _tts_engine
+    if _tts_engine is None:
+        _tts_engine = pyttsx3.init()
+    
+    _tts_engine.say(text)
+    _tts_engine.runAndWait()
     return "Text wurde ausgesprochen."
 
 
