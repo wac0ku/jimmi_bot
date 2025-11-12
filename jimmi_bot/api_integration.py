@@ -1,5 +1,6 @@
 "Module for API integration with Gemini."
 
+import getpass
 import os
 import tkinter as tk
 from tkinter import messagebox
@@ -14,13 +15,13 @@ console = Console()
 def get_gemini_api_key():
     """
     Retrieves the Gemini API key from environment variables.
-    If not found, prompts the user to enter it.
+    If not found, prompts the user to enter it securely.
     """
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         # This is a simple console prompt. In the GUI, we'll need a graphical prompt.
         print("GEMINI_API_KEY not found in environment variables.")
-        api_key = input("Please enter your Gemini API key: ")
+        api_key = getpass.getpass("Please enter your Gemini API key: ")
         # For future sessions, it's better to set it as an environment variable.
         # This script won't permanently store the key.
     return api_key
@@ -89,13 +90,20 @@ def process_document_with_gemini(
         uploaded_file = genai.upload_file(path=file_path)
         console.print(f"File '{uploaded_file.display_name}' uploaded successfully.")
 
-        # 4. Create the model prompt
+        # 4. Create the model prompt (securely)
         model = genai.GenerativeModel(model_name="models/gemini-2.5-pro")
-        prompt = f"{task_prompt}\n\nAnalyze the attached document."
+        # Mitigate prompt injection by separating instructions from user input
+        prompt_parts = [
+            "You are an assistant analyzing a document.",
+            "The user's instruction is:",
+            task_prompt,
+            "Please analyze the attached document based on this instruction.",
+            uploaded_file
+        ]
 
         # 5. Make the API call
         console.print("Generating content...")
-        response = model.generate_content([prompt, uploaded_file])
+        response = model.generate_content(prompt_parts)
 
         # 6. Clean up the file from the API service
         console.print(
@@ -111,6 +119,7 @@ def process_document_with_gemini(
             f"[bold red]An error occurred during Gemini API call: {e}[/bold red]"
         )
         return f"[bold red]Error: Failed to process the document with Gemini API. Details: {e}[/bold red]"
+
 
 
 if __name__ == "__main__":

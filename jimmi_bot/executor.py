@@ -1,37 +1,45 @@
-"""Module for executing code."""
+"""Module for safely executing tool calls."""
 
-import io
-import contextlib
+import json
 from jimmi_bot.tools import TOOL_REGISTRY
 
 
-def execute_code(code: str) -> str:
+def execute_tool_call(tool_call_json: str) -> str:
     """
-    Führt den generierten Python-Code in einem Namespace aus, der nur
-    die registrierten Tools und die print-Funktion enthält, und fängt die Ausgabe ab.
+    Parses a JSON string representing a tool call, validates it,
+    and executes the corresponding tool from the TOOL_REGISTRY.
+    This approach avoids using `exec()` and is fundamentally more secure.
     """
-    output_buffer = io.StringIO()
-    namespace = {"tools": TOOL_REGISTRY}
-
-    def custom_print(*args, **kwargs):
-        """Leitet print-Ausgaben in den Buffer um."""
-        print(*args, file=output_buffer, **kwargs)
-
-    namespace['print'] = custom_print
-
     try:
-        # Wir wrappen den Code in eine Funktion, um `return` handhaben zu können
-        # und führen ihn dann aus. Das Ergebnis wird, falls vorhanden, ausgegeben.
-        exec(
-            f"def temp_func():\n"
-            + "\n".join([f"    {line}" for line in code.split("\n")])
-            + "\nresult = temp_func()",
-            namespace,
-        )
-        if namespace.get("result") is not None:
-            custom_print(namespace["result"])
+        # 1. Parse the JSON from the LLM
+        try:
+            tool_call = json.loads(tool_call_json)
+        except json.JSONDecodeError:
+            return f"Error: Invalid JSON provided by the model: {tool_call_json}"
+
+        # 2. Extract tool name and arguments
+        tool_name = tool_call.get("tool_name")
+        args = tool_call.get("args", {})
+
+        if not tool_name:
+            return "Error: The model did not specify a 'tool_name' in its response."
+
+        # Handle custom error from the generator
+        if tool_name == "error":
+            return args.get("message", "An unspecified error occurred during generation.")
+
+        # 3. Look up the tool in the registry
+        if tool_name not in TOOL_REGISTRY:
+            return f"Error: The model requested a tool '{tool_name}' that does not exist."
+
+        tool_function = TOOL_REGISTRY[tool_name]
+
+        # 4. Execute the tool with the provided arguments
+        # This is safe because we are calling a specific, known function
+        # with a dictionary of arguments, not executing arbitrary code.
+        result = tool_function(**args)
+        return str(result)
 
     except Exception as e:
-        custom_print(f"Fehler bei der Ausführung des Codes: {e}")
-    
-    return output_buffer.getvalue()
+        return f"An unexpected error occurred during tool execution: {e}"
+
