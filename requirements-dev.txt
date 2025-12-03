@@ -1,1 +1,4 @@
-pylint 
+pylint
+flake8
+black
+pytest

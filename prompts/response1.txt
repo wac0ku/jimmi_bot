@@ -1,0 +1,1 @@
+{"tool_name": "sum_excel_column", "args": {"file_path": "umsatz.xlsx", "column": "B"}}

@@ -1,0 +1,1 @@
+{"tool_name": "search_string_in_file", "args": {"file_path": "protokoll.txt", "search_string": "wichtig"}}

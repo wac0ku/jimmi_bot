@@ -3,7 +3,9 @@ README.md
 setup.py
 jimmi_bot/__init__.py
 jimmi_bot/api_integration.py
+jimmi_bot/api_server.py
 jimmi_bot/cli.py
+jimmi_bot/cli_v2.py
 jimmi_bot/config.py
 jimmi_bot/executor.py
 jimmi_bot/generator.py

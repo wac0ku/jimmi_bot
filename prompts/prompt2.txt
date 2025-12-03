@@ -1,1 +1,1 @@
-Sortiere die Tabelle in 'mitarbeiter.xlsx' nach der Spalte 'Nachname'
+Durchsuche die Datei 'protokoll.txt' nach dem Wort 'wichtig'.

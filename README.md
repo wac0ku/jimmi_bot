@@ -33,7 +33,11 @@ Jimmi Bot nimmt Ihre Anweisung (z.B. "Fasse die ersten 10 Zeilen der Datei 'repo
 
 ## 📦 Installation
 
-Die Installation dauert weniger als 5 Minuten.
+Die Installation dauert mit `uv` weniger als 2 Minuten.
+
+### Empfohlene Methode: Verwendung von `uv`
+
+`uv` ist ein extrem schneller Python-Paketmanager, der den Einrichtungsprozess erheblich beschleunigt.
 
 1.  **Ollama einrichten:**
     - Installieren Sie [Ollama](https://ollama.com/) für Ihr Betriebssystem.
@@ -43,13 +47,40 @@ Die Installation dauert weniger als 5 Minuten.
       ollama pull gemma2:2b # Optionales, alternatives Modell
       ```
 
-2.  **Abhängigkeiten installieren:**
+2.  **`uv` installieren:**
+    ```bash
+    pip install uv
+    ```
+
+3.  **Projekt einrichten mit `uv`:**
+    - **Virtuelle Umgebung erstellen & aktivieren:**
+      ```bash
+      uv venv
+      # Windows:
+      .venv\Scripts\activate
+      # macOS/Linux:
+      source .venv/bin/activate
+      ```
+    - **Abhängigkeiten installieren:**
+      ```bash
+      uv pip install -r requirements.txt
+      ```
+    - **Bot installieren:**
+      ```bash
+      uv pip install -e .
+      ```
+
+### Alternative Methode: Verwendung von `pip`
+
+Falls Sie `pip` bevorzugen:
+
+1.  **Abhängigkeiten installieren:**
     *Hinweis: Für die Voice-Funktion unter Linux/macOS kann die Installation von `portaudio` (`sudo apt-get install portaudio19-dev` oder `brew install portaudio`) und `PyAudio` (`pip install PyAudio`) erforderlich sein.*
     ```bash
     pip install -r requirements.txt
     ```
 
-3.  **Bot installieren:**
+2.  **Bot installieren:**
     Installieren Sie das Paket im "editierbaren" Modus, damit Änderungen am Code sofort wirksam werden:
     ```bash
     pip install -e .

@@ -2,6 +2,8 @@
 
 import getpass
 import os
+import time
+from collections import deque
 import tkinter as tk
 from tkinter import messagebox
 
@@ -10,6 +12,16 @@ from rich.console import Console
 from rich.markdown import Markdown
 
 console = Console()
+
+# Gemini API Free Tier Limits
+# - Rate: 60 requests per minute
+# - Daily: 1,000 requests per day
+# The daily limit is not handled here and should be monitored by the user.
+REQUESTS_PER_MINUTE = 60
+SECONDS_PER_MINUTE = 60
+REQUEST_TIMESTAMPS = deque()
+
+
 
 
 def get_gemini_api_key():
@@ -101,6 +113,21 @@ def process_document_with_gemini(
             uploaded_file
         ]
 
+        # Rate Limiting: Ensure we do not exceed 60 requests per minute.
+        current_time = time.monotonic()
+        # Remove timestamps older than a minute
+        while REQUEST_TIMESTAMPS and REQUEST_TIMESTAMPS[0] <= current_time - SECONDS_PER_MINUTE:
+            REQUEST_TIMESTAMPS.popleft()
+
+        if len(REQUEST_TIMESTAMPS) >= REQUESTS_PER_MINUTE:
+            # Calculate how long to wait
+            time_to_wait = REQUEST_TIMESTAMPS[0] - (current_time - SECONDS_PER_MINUTE)
+            console.print(f"[bold yellow]Rate limit nearly reached. Waiting for {time_to_wait:.2f} seconds...[/bold yellow]")
+            if time_to_wait > 0:
+                time.sleep(time_to_wait)
+        
+        REQUEST_TIMESTAMPS.append(time.monotonic())
+        
         # 5. Make the API call
         console.print("Generating content...")
         response = model.generate_content(prompt_parts)
