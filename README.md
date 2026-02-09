@@ -18,9 +18,14 @@
 - **🔧 Leicht erweiterbar**: Fügen Sie einfach neue Tools hinzu, um die Fähigkeiten des Bots zu erweitern.
 
 - **🖥️ Fancy TUI**: Erleben Sie eine moderne, grafische Oberfläche im Terminal (Cyberpunk-Design) mit `jimmi_bot fancy`.
+  - `Ctrl+C`: Beendet die Anwendung.
+  - `Ctrl+L`: Leert den Chat-Verlauf.
+  - `Ctrl+A`: Schaltet den **Agent Mode** ein/aus.
+- **🤖 Agent Mode (Beta)**: Schalten Sie mit `Ctrl+A` in der TUI den Agenten-Modus ein für proaktivere Hilfe und strukturierte Workspace-Verwaltung.
 - **💻 Terminal-Steuerung**: Führen Sie beliebige Systembefehle per natürlicher Sprache aus (z.B. "Liste alle Dateien auf", "Öffne den Taschenrechner").
+- **🛡️ Erhöhte Sicherheit**: Automatisierte Validierung und Blacklist für gefährliche Befehle (z.B. `rm`, `del`, `format`).
 - **🚀 High-Speed AI**: Nutzt die ultra-schnelle **Groq API** (Llama 3.3 70B) für blitzschnelle Antworten.
-- **📂 Umfassende Dateiverwaltung**: Finden, lesen und durchsuchen Sie Dateien in Ihrem System.
+- **📂 Transparente Dateiverwaltung**: Erhalten Sie bei jeder Dateioperation den vollständigen absoluten Pfad zur besseren Kontrolle.
 - **📊 Datenanalyse & Office**: Analysieren Sie Excel-Dateien, lesen Sie Word-Dokumente und erstellen Sie Diagramme.
 - **🗓️ Kalender-Integration**: Behalten Sie den Überblick über Ihre Termine durch das Lesen von `.ics`-Kalenderdateien.
 - **🌐 Web-Suche**: Führen Sie Google-Suchen direkt aus der Kommandozeile durch.

@@ -48,6 +48,7 @@ Das Ergebnis wird direkt im Chat-Verlauf formatiert angezeigt.
 
 - `Ctrl+C`: Beendet die Anwendung.
 - `Ctrl+L`: Leert den Chat-Verlauf.
+- `Ctrl+A`: Schaltet den **Agent Mode** ein/aus (proaktives Verhalten).
 
 ## Fehlerbehebung
 

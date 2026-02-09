@@ -58,13 +58,24 @@ class CodeGenerator:
     @on_exception(expo, RateLimitException, max_tries=5)
     @limits(calls=14000, period=86400)  # Groq: ~14k requests/day free tier
     @limits(calls=30, period=60)         # Groq: 30 requests/minute free tier
-    def generate(self, prompt: str, history: list = None) -> str:
-        """Generiert einen JSON-String für einen Tool-Aufruf, optional mit Chat-Verlauf."""
+    def generate(self, prompt: str, history: list = None, agent_mode: bool = False) -> str:
+        """Generiert einen JSON-String für einen Tool-Aufruf, optional mit Chat-Verlauf und Agenten-Modus."""
         tool_descriptions = self._get_tool_descriptions()
         few_shot_examples = self._get_few_shot_examples()
 
+        agent_instruction = ""
+        if agent_mode:
+            agent_instruction = (
+                "## AGENT MODE AKTIVIERT:\n"
+                "In diesem Modus bist du proaktiver. Du darfst komplexe Aufgaben in strukturierte Teilschritte zerlegen.\n"
+                "Verwende das Arbeitsverzeichnis (~/.jimmi_bot/workspace) effizient.\n"
+                "Erstelle bei Bedarf neue Ordner, um Dateien sauber zu strukturieren.\n"
+                "Gib bei Dateioperationen immer hilfreiches Feedback über den Speicherort.\n\n"
+            )
+
         system_prompt = (
             "Du bist ein hochproduktiver KI-Assistent, spezialisiert auf die Automatisierung von Office-Aufgaben und die Steuerung des Computers per natürlicher Sprache.\n"
+            f"{agent_instruction}"
             "Deine Aufgabe ist es, die Benutzeranfrage zu analysieren und das am besten geeignete Werkzeug zur Lösung der Aufgabe auszuwählen.\n"
             "Gib deine Antwort AUSSCHLIESSLICH als valides JSON-Objekt zurück. Das JSON-Objekt muss die folgenden zwei Schlüssel enthalten:\n"
             "1. 'tool_name': Der Name des Werkzeugs, das aufgerufen werden soll.\n"

@@ -179,7 +179,7 @@ def sort_excel_file(file_path: str, by_column: str, output_path: str):
         df = pd.read_excel(secure_input)
         df_sorted = df.sort_values(by=by_column)
         df_sorted.to_excel(secure_output, index=False)
-        return f"Datei erfolgreich nach '{by_column}' sortiert und als '{output_path}' gespeichert."
+        return f"Datei erfolgreich nach '{by_column}' sortiert.\nGespeichert unter: {secure_output.absolute()}"
     except (ValueError, PermissionError) as e:
         return f"Sicherheitsfehler: {e}"
     except Exception as e:
@@ -207,7 +207,7 @@ def filter_excel_file(file_path: str, column: str, value: str, output_path: str)
         else:
             df_filtered.to_excel(secure_output, index=False)
 
-        return f"Datei erfolgreich nach Spalte '{column}' mit Wert '{value}' gefiltert und als '{output_path}' gespeichert."
+        return f"Datei erfolgreich nach Spalte '{column}' mit Wert '{value}' gefiltert.\nGespeichert unter: {secure_output.absolute()}"
     except (ValueError, PermissionError) as e:
         return f"Sicherheitsfehler: {e}"
     except FileNotFoundError:
@@ -263,7 +263,7 @@ def create_word_document(file_path: str, content: str):
         document = docx.Document()
         document.add_paragraph(content)
         document.save(secure_file)
-        return f"Word-Dokument erfolgreich als '{file_path}' erstellt."
+        return f"Word-Dokument erfolgreich erstellt.\nPfad: {secure_file.absolute()}"
     except (ValueError, PermissionError) as e:
         return f"Sicherheitsfehler: {e}"
     except Exception as e:
@@ -335,7 +335,7 @@ def create_bar_chart(
         plt.xticks(rotation=45)
         plt.tight_layout()
         plt.savefig(secure_output)
-        return f"Diagramm erfolgreich als '{output_image_path}' gespeichert."
+        return f"Diagramm erfolgreich gespeichert.\nPfad: {secure_output.absolute()}"
     except (ValueError, PermissionError) as e:
         return f"Sicherheitsfehler: {e}"
     except Exception as e:
@@ -388,9 +388,14 @@ def execute_terminal_command(command: str):
     Führt einen Shell-Befehl auf dem System aus und gibt die Ausgabe zurück.
     WARNUNG: Mächtiges Werkzeug. Nur verwenden, wenn der Benutzer explizit danach fragt.
     """
-    forbidden_commands = ["del", "rm", "format", "shutdown", "taskkill", "deltree"]
-    if any(cmd in command.lower().split() for cmd in forbidden_commands):
-        return "Sicherheitswarnung: Dieser Befehl steht auf der Blockliste und wurde nicht ausgeführt."
+    forbidden_commands = [
+        "del", "rm", "format", "shutdown", "taskkill", "deltree", "rd", "rmdir", 
+        "mkfs", "dd", "fdisk", "shred", "wget", "curl"
+    ]
+    # Check for forbidden keywords as standalone words or common variations
+    command_lower = command.lower()
+    if any(re.search(rf"\b{re.escape(cmd)}\b", command_lower) for cmd in forbidden_commands):
+        return "Sicherheitswarnung: Dieser Befehl enthält blockierte Schlüsselwörter und wurde nicht ausgeführt."
 
     try:
         # Run the command and capture output

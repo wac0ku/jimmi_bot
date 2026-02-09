@@ -108,12 +108,14 @@ class JimmiBotTUI(App):
     BINDINGS = [
         Binding("ctrl+c", "quit", "Quit"),
         Binding("ctrl+l", "clear_chat", "Clear Chat"),
+        Binding("ctrl+a", "toggle_agent_mode", "Toggle Agent Mode"),
     ]
     
     def __init__(self):
         super().__init__()
         self.generator = None
         self.history = []
+        self.agent_mode = False
 
     def compose(self) -> ComposeResult:
         """Create child widgets for the app."""
@@ -123,7 +125,8 @@ class JimmiBotTUI(App):
         with Container(id="sidebar"):
             yield Label("JIMMI BOT TOOLS", id="sidebar-header")
             yield Static("• Execute Command\n• Read/Write Files\n• Web Search\n• Analyze Data\n• Calendar Events", classes="sidebar-list")
-            yield Static("\n\n[bold]Status:[/bold]\nOnline\nMode: Agentic", classes="sidebar-list")
+            yield Static("\n\n[bold]Status:[/bold]\nOnline", classes="sidebar-list")
+            yield Label("Mode: Standard", id="mode-status", classes="sidebar-list")
 
         # Main Content
         with Container(id="main_content"):
@@ -173,6 +176,20 @@ class JimmiBotTUI(App):
     def action_clear_chat(self):
         self.query_one("#chat_log").clear()
 
+    def action_toggle_agent_mode(self):
+        self.agent_mode = not self.agent_mode
+        status_label = self.query_one("#mode-status")
+        chat_log = self.query_one("#chat_log")
+        
+        if self.agent_mode:
+            status_label.update("Mode: [bold magenta]Agent Mode[/bold magenta]")
+            status_label.styles.color = "#ff00ff"
+            chat_log.write(Text("\n[SYSTEM] Agent Mode aktiviert. Ich arbeite jetzt proaktiver.", style="bold magenta"))
+        else:
+            status_label.update("Mode: Standard")
+            status_label.styles.color = "#8b949e"
+            chat_log.write(Text("\n[SYSTEM] Agent Mode deaktiviert. Zurück zum Standard-Modus.", style="bold cyan"))
+
     @work(exclusive=True)
     async def process_user_input(self, user_input: str) -> None:
         """Process the input in a background worker."""
@@ -188,7 +205,7 @@ class JimmiBotTUI(App):
                  return
 
             # Note: generator.generate is synchronous
-            tool_call_json = self.generator.generate(user_input, history=self.history)
+            tool_call_json = self.generator.generate(user_input, history=self.history, agent_mode=self.agent_mode)
             
             # Update history (internal)
             self.history.append({"role": "user", "content": user_input})
