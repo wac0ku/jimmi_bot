@@ -35,9 +35,9 @@ Hier geben Sie Ihre Befehle in natürlicher Sprache ein. Drücken Sie `Enter`, u
 Im Gegensatz zur klassischen CLI blockiert die TUI nicht, während der Bot "denkt" oder eine Aufgabe ausführt. Sie können weiterhin durch den Chat-Verlauf scrollen oder die Sidebar betrachten. Ein "Thinking..."-Indikator zeigt an, dass der Bot beschäftigt ist.
 
 ### Transparenz ("Plan")
-Bevor der Bot einen Befehl ausführt, zeigt er kurz seinen "Plan" an (den generierten JSON-Tool-Aufruf). Dies gibt Ihnen Einblick in die internen Entscheidungen der KI.
+Bevor der Bot einen Befehl ausführt, zeigt er kurz seinen "Plan" an (den von **Groq Llama 3.3 70B** generierten JSON-Tool-Aufruf). Dies gibt Ihnen Einblick in die internen Entscheidungen der KI.
 
-### Terminal-Integration
+### Terminal-Integration & PC-Steuerung
 Sie können den Bot anweisen, Terminal-Befehle auszuführen:
 > "Führe `echo Hallo` aus"
 > "Zeige mir alle Dateien in diesem Ordner"

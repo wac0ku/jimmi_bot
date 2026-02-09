@@ -17,18 +17,19 @@
 - **🔒 Sicher & Privat**: Läuft zu 100% offline auf Ihrem System (optional Cloud). Holt vor jedem potenziellen Dateizugriff Ihre explizite Einwilligung ein.
 - **🔧 Leicht erweiterbar**: Fügen Sie einfach neue Tools hinzu, um die Fähigkeiten des Bots zu erweitern.
 
-### ☁️ Neu: GUI, Fancy TUI und Cloud-Integration
-Zusätzlich zum klassischen CLI-Modus bietet Jimmi Bot jetzt:
-- **Fancy TUI**: Ein modernes, vollflächiges Terminal-Interface mit `jimmi_bot fancy`.
-- **GUI (System Tray)**: Ein diskreter Helfer im Hintergrund mit `jimmi_bot gui`.
+- **🖥️ Fancy TUI**: Erleben Sie eine moderne, grafische Oberfläche im Terminal (Cyberpunk-Design) mit `jimmi_bot fancy`.
+- **💻 Terminal-Steuerung**: Führen Sie beliebige Systembefehle per natürlicher Sprache aus (z.B. "Liste alle Dateien auf", "Öffne den Taschenrechner").
+- **🚀 High-Speed AI**: Nutzt die ultra-schnelle **Groq API** (Llama 3.3 70B) für blitzschnelle Antworten.
+- **📂 Umfassende Dateiverwaltung**: Finden, lesen und durchsuchen Sie Dateien in Ihrem System.
+- **📊 Datenanalyse & Office**: Analysieren Sie Excel-Dateien, lesen Sie Word-Dokumente und erstellen Sie Diagramme.
+- **🗓️ Kalender-Integration**: Behalten Sie den Überblick über Ihre Termine durch das Lesen von `.ics`-Kalenderdateien.
+- **🌐 Web-Suche**: Führen Sie Google-Suchen direkt aus der Kommandozeile durch.
+- **🔒 Sicher & Privat**: Läuft lokal (oder via Groq API). Holt vor jedem potenziellen Dateizugriff Ihre explizite Einwilligung ein.
 
-- **📎 Clippy-ähnliche GUI**: Starten Sie den Bot mit `jimmi_bot gui` für ein kleines, immer verfügbares Fenster, das über ein System-Tray-Icon zugänglich ist.
-- **🚀 Leistungsstarke Dokumentenverarbeitung**: Nutzen Sie die Power der Google Gemini API für komplexe Aufgaben mit **PDF, XLSX, DOCX und PPTX**-Dateien.
-    - **PDF**: Inhalte zusammenfassen, Text extrahieren, in andere Formate konvertieren.
-    - **XLSX**: Spalten summieren, Daten analysieren, Trends erkennen.
-    - **DOCX**: Dokumente zusammenfassen, Inhalte suchen und ersetzen.
-    - **PPTX**: Folieninhalte extrahieren und zusammenfassen.
-- **🔒 DSGVO-Konform**: Ihre Privatsphäre ist geschützt. Vor jeder Übertragung von Daten an die Gemini API wird Ihre **explizite Zustimmung** eingeholt. Es werden keine Daten ohne Ihre Erlaubnis in der Cloud gespeichert.
+### ⚡ Neu: Einfache Installation & Start
+Wir haben den Einstieg noch einfacher gemacht:
+- **`install.bat`**: Ein-Klick-Installation aller Abhängigkeiten.
+- **`start.bat`**: Startet sofort den modernen TUI-Modus.
 
 ## ⚙️ How it Works
 
