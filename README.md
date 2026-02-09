@@ -8,16 +8,19 @@
 
 - **🤖 Intelligente Aufgabenlösung**: Löst komplexe Anfragen durch die dynamische Generierung von Python-Code.
 - **🗣️ Sprach- & Textsteuerung**: Interagieren Sie per Texteingabe, im interaktiven Chat oder hands-free über den `voice`-Befehl.
+- **🖥️ Fancy TUI**: Erleben Sie eine moderne, grafische Oberfläche im Terminal (Cyberpunk-Design) mit `jimmi_bot fancy`.
+- **💻 Terminal-Steuerung**: Führen Sie beliebige Systembefehle per natürlicher Sprache aus (z.B. "Liste alle Dateien auf").
 - **📂 Umfassende Dateiverwaltung**: Finden, lesen und durchsuchen Sie Dateien in Ihrem System.
 - **📊 Datenanalyse & Office**: Analysieren Sie Excel-Dateien, lesen Sie Word-Dokumente und erstellen Sie Diagramme.
 - **🗓️ Kalender-Integration**: Behalten Sie den Überblick über Ihre Termine durch das Lesen von `.ics`-Kalenderdateien.
 - **🌐 Web-Suche**: Führen Sie Google-Suchen direkt aus der Kommandozeile durch.
-- **🔒 Sicher & Privat**: Läuft zu 100% offline auf Ihrem System. Holt vor jedem potenziellen Dateizugriff Ihre explizite Einwilligung ein.
+- **🔒 Sicher & Privat**: Läuft zu 100% offline auf Ihrem System (optional Cloud). Holt vor jedem potenziellen Dateizugriff Ihre explizite Einwilligung ein.
 - **🔧 Leicht erweiterbar**: Fügen Sie einfach neue Tools hinzu, um die Fähigkeiten des Bots zu erweitern.
 
-### ☁️ Neu: GUI und Cloud-Integration (Gemini API)
-
-Zusätzlich zum lokalen Modus bietet Jimmi Bot jetzt eine optionale, Cloud-erweiterte Funktionalität über eine grafische Benutzeroberfläche (GUI).
+### ☁️ Neu: GUI, Fancy TUI und Cloud-Integration
+Zusätzlich zum klassischen CLI-Modus bietet Jimmi Bot jetzt:
+- **Fancy TUI**: Ein modernes, vollflächiges Terminal-Interface mit `jimmi_bot fancy`.
+- **GUI (System Tray)**: Ein diskreter Helfer im Hintergrund mit `jimmi_bot gui`.
 
 - **📎 Clippy-ähnliche GUI**: Starten Sie den Bot mit `jimmi_bot gui` für ein kleines, immer verfügbares Fenster, das über ein System-Tray-Icon zugänglich ist.
 - **🚀 Leistungsstarke Dokumentenverarbeitung**: Nutzen Sie die Power der Google Gemini API für komplexe Aufgaben mit **PDF, XLSX, DOCX und PPTX**-Dateien.

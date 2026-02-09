@@ -78,6 +78,26 @@ Falls Sie `pip` bevorzugen:
 
 Jimmi Bot bietet verschiedene Modi für die Interaktion, um Ihren Workflow optimal zu unterstützen.
 
+- **Web-Suche**: `google_search`
+- **System**: `execute_terminal_command`
+- **Fancy TUI**: Interaktive, grafische Oberfläche im Terminal.
+
+### Fancy TUI (Cyberpunk Modus)
+Starten Sie die moderne Oberfläche mit:
+```bash
+jimmi_bot fancy
+```
+Dies öffnet eine Vollbild-Anwendung mit:
+- **Chat-Verlauf**: Scrollbare Ansicht aller Nachrichten.
+- **Sidebar**: Status und verfügbare Tools.
+- **Eingabezeile**: Für Ihre Befehle.
+- **Background Processing**: Die UI bleibt reaktionsfähig, während Jimmi denkt.
+
+### Terminal-Befehle
+Sie können nun auch direkte Systembefehle ausführen lassen:
+"Führe 'dir' im aktuellen Ordner aus" -> `execute_terminal_command('dir')`
+WARNUNG: Nutzen Sie dies mit Vorsicht!
+
 ### Interaktiver Chat
 Starten Sie einen fortlaufenden Dialog mit dem Bot. Ideal für komplexe Aufgaben, die mehrere Schritte erfordern, oder wenn Sie einfach mit dem Bot "sprechen" möchten.
 ```bash
@@ -130,6 +150,8 @@ Jimmi Bot verfügt über eine wachsende Bibliothek von Werkzeugen, die in versch
     - `create_bar_chart(file_path: str, x_column: str, y_column: str, output_image_path: str)`: Erstellt ein Balkendiagramm aus einer Excel/CSV-Datei und speichert es als Bild.
 - **Web-Suche**: 
     - `google_search(query: str, num_results: int = 5)`: Führt eine Google-Suche durch und gibt die Top-Ergebnisse zurück.
+- **System**:
+    - `execute_terminal_command(command: str)`: Führt einen Shell-Befehl aus und gibt Stdout/Stderr zurück. Mächtig, aber mit Vorsicht zu genießen!
 
 Nutzen Sie `jimmi_bot list-tools` für eine vollständige und aktuelle Liste direkt in Ihrer Kommandozeile.
 

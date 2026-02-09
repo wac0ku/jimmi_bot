@@ -24,10 +24,11 @@ from rich.json import JSON
 from rich.align import Align
 
 
+
 from jimmi_bot.config import get_config, set_config_value
 from jimmi_bot.executor import execute_tool_call
 from jimmi_bot.generator import CodeGenerator
-from jimmi_bot.gui import start_gui
+# GUI import removed - project simplified to CLI only
 from jimmi_bot.tools import TOOL_REGISTRY, SAFE_WORKDIR
 
 # Force UTF-8 encoding for stdout on Windows
@@ -215,11 +216,9 @@ def main(ctx: typer.Context):
         show_main_menu()
 
 
-@app.command()
-def gui():
-    """Startet die grafische Benutzeroberfläche (GUI) des Jimmi Bots."""
-    print_info("Starte die Jimmi Bot GUI...", "GUI")
-    start_gui()
+
+
+# GUI command removed - project simplified to CLI only
 
 
 @app.command()
@@ -241,6 +240,19 @@ def run(
     print_info(prompt, "Ihre Anfrage")
     generator = CodeGenerator()
     process_prompt(prompt, generator)
+
+
+@app.command()
+def fancy():
+    """Startet den neuen, modernen TUI-Modus (Cyberpunk Theme)."""
+    try:
+        from jimmi_bot.tui import JimmiBotTUI
+        app = JimmiBotTUI()
+        app.run()
+    except ImportError as e:
+        print_error(f"Fehler beim Starten der TUI: {e}\nIst 'textual' installiert?")
+    except Exception as e:
+        print_error(f"Unerwarteter Fehler in der TUI: {e}")
 
 
 @app.command(name="interactive")

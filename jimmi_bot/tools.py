@@ -11,6 +11,7 @@ import os
 from datetime import datetime, timedelta
 from pathlib import Path
 import re
+import subprocess
 
 import docx
 import ics
@@ -374,3 +375,36 @@ def send_email(to_address: str, subject: str, body: str):
     (Dies ist ein Platzhalter und sendet keine echte E-Mail.)
     """
     return f"Simulierte E-Mail gesendet an: {to_address}\nBetreff: {subject}\nInhalt: {body}"
+
+
+# ==============================================================================
+# --- Kategorie: System & Terminal ---
+# ==============================================================================
+
+
+@register_tool
+def execute_terminal_command(command: str):
+    """
+    Führt einen Shell-Befehl auf dem System aus und gibt die Ausgabe zurück.
+    WARNUNG: Mächtiges Werkzeug. Nur verwenden, wenn der Benutzer explizit danach fragt.
+    """
+    try:
+        # Run the command and capture output
+        result = subprocess.run(
+            command,
+            shell=True,
+            capture_output=True,
+            text=True,
+            check=False # Don't raise exception on non-zero exit code, just return stderr
+        )
+        
+        output = result.stdout
+        if result.stderr:
+            output += f"\n[STDERR]\n{result.stderr}"
+            
+        if not output.strip():
+            return "Befehl ausgeführt (keine Ausgabe)."
+            
+        return output.strip()
+    except Exception as e:
+        return f"Fehler bei der Ausführung des Befehls: {e}"

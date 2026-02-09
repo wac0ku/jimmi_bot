@@ -1,7 +1,9 @@
-"""Module for code generation."""
+"""Module for code generation using Groq API."""
 
 import os
-import google.generativeai as genai
+import json
+import re
+from groq import Groq
 from ratelimit import limits, RateLimitException
 from backoff import on_exception, expo
 
@@ -10,23 +12,21 @@ from jimmi_bot.tools import TOOL_REGISTRY
 
 
 class CodeGenerator:
-    """Generiert einen JSON-String für einen Tool-Aufruf basierend auf einem Benutzer-Prompt mit Google Gemini."""
+    """Generiert einen JSON-String für einen Tool-Aufruf basierend auf einem Benutzer-Prompt mit Groq (Llama 3.3 70B)."""
 
     def __init__(self):
         self.config = get_config()
-        self.gemini_api_key = self.config.get("gemini_api_key")
-        self.gemini_model_name = self.config.get("gemini_model", "gemini-pro")
+        
+        # Try Groq API key first, fall back to environment variable
+        self.groq_api_key = self.config.get("groq_api_key") or os.environ.get("GROQ_API_KEY")
+        self.model_name = self.config.get("groq_model", "llama-3.3-70b-versatile")
 
-        if not self.gemini_api_key:
+        if not self.groq_api_key:
             raise ValueError(
-                "GEMINI_API_KEY ist nicht gesetzt. Bitte setzen Sie ihn in der Konfiguration."
+                "GROQ_API_KEY ist nicht gesetzt. Bitte setzen Sie ihn in der .env Datei oder als Umgebungsvariable."
             )
 
-        genai.configure(api_key=self.gemini_api_key)
-        self.gemini_model = genai.GenerativeModel(self.gemini_model_name)
-        
-        # Rate Limiter wird über Decorators auf der generate-Methode gehandhabt
-
+        self.client = Groq(api_key=self.groq_api_key)
 
     def _get_tool_descriptions(self) -> str:
         """Generates a detailed string of all available tools and their docstrings."""
@@ -56,19 +56,19 @@ class CodeGenerator:
         return "\n\n".join(examples)
 
     @on_exception(expo, RateLimitException, max_tries=5)
-    @limits(calls=1000, period=86400) # 1000 per day
-    @limits(calls=60, period=60)      # 60 per minute
+    @limits(calls=14000, period=86400)  # Groq: ~14k requests/day free tier
+    @limits(calls=30, period=60)         # Groq: 30 requests/minute free tier
     def generate(self, prompt: str, history: list = None) -> str:
         """Generiert einen JSON-String für einen Tool-Aufruf, optional mit Chat-Verlauf."""
         tool_descriptions = self._get_tool_descriptions()
         few_shot_examples = self._get_few_shot_examples()
 
         system_prompt = (
-            "Du bist ein hochproduktiver KI-Assistent, spezialisiert auf die Automatisierung von Office-Aufgaben im DACH-Raum.\n"
+            "Du bist ein hochproduktiver KI-Assistent, spezialisiert auf die Automatisierung von Office-Aufgaben und die Steuerung des Computers per natürlicher Sprache.\n"
             "Deine Aufgabe ist es, die Benutzeranfrage zu analysieren und das am besten geeignete Werkzeug zur Lösung der Aufgabe auszuwählen.\n"
             "Gib deine Antwort AUSSCHLIESSLICH als valides JSON-Objekt zurück. Das JSON-Objekt muss die folgenden zwei Schlüssel enthalten:\n"
             "1. 'tool_name': Der Name des Werkzeugs, das aufgerufen werden soll.\n"
-    "2. 'args': Ein Objekt, das die Argumente für das Werkzeug enthält.\n"
+            "2. 'args': Ein Objekt, das die Argumente für das Werkzeug enthält.\n"
             "Gib NUR das JSON-Objekt aus, ohne zusätzlichen Text, Erklärungen oder Markdown-Codeblöcke.\n\n"
             f"## VERFÜGBARE WERKZEUGE:\n{tool_descriptions}\n\n"
             "## BEISPIELE:\n"
@@ -77,36 +77,39 @@ class CodeGenerator:
         )
 
         # Build the conversation history for the model
-        conversation = [
-            {"role": "user", "parts": [system_prompt]},
-            {"role": "model", "parts": ["Ja, verstanden. Ich werde ausschließlich JSON-Objekte generieren, die zu den verfügbaren Werkzeugen passen. Ich bin bereit für die Anfrage des Benutzers."]}
-        ]
+        messages = [{"role": "system", "content": system_prompt}]
         
-        # Add existing history if any, formatting it correctly
+        # Add existing history if any
         if history:
             for item in history:
                 if item["role"] == "user":
-                    conversation.append({"role": "user", "parts": [item["content"]]})
+                    messages.append({"role": "user", "content": item["content"]})
                 elif item["role"] == "model":
-                    # In a tool-calling architecture, the model's previous response is the tool output.
-                    conversation.append({"role": "model", "parts": [f"Tool output: {item['content']}"]})
+                    messages.append({"role": "assistant", "content": f"Tool output: {item['content']}"})
 
         # Add the new user prompt
-        conversation.append({"role": "user", "parts": [prompt]})
+        messages.append({"role": "user", "content": prompt})
 
         try:
-            response = self.gemini_model.generate_content(conversation)
-            json_string = response.text.strip()
+            response = self.client.chat.completions.create(
+                model=self.model_name,
+                messages=messages,
+                temperature=0.1,  # Low temperature for deterministic tool selection
+                max_tokens=1024,
+            )
+            
+            json_string = response.choices[0].message.content.strip()
+            
+            # Helper to clean up markdown code blocks if present
+            if "```" in json_string:
+                match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", json_string, re.DOTALL)
+                if match:
+                    json_string = match.group(1)
+            
             # Basic validation to ensure it's likely a JSON
             if not (json_string.startswith('{') and json_string.endswith('}')):
-                raise ValueError("LLM hat kein valides JSON-Objekt zurückgegeben.")
+                raise ValueError(f"LLM hat kein valides JSON-Objekt zurückgegeben: {json_string[:100]}...")
             return json_string
         except Exception as e:
-            # Check for specific content filtering errors from the API
-            try:
-                if response.prompt_feedback.block_reason:
-                    reason = response.prompt_feedback.block_reason
-                    return f'{{"tool_name": "error", "args": {{"message": "Anfrage von der API blockiert. Grund: {reason}"}}}}'
-            except (AttributeError, IndexError):
-                pass # Fallback to generic error
-            return f'{{"tool_name": "error", "args": {{"message": "Fehler bei der Tool-Generierung durch Gemini: {e}"}}}}'
+            error_msg = f"Fehler bei der Tool-Generierung durch Groq: {str(e)}"
+            return json.dumps({"tool_name": "error", "args": {"message": error_msg}}, ensure_ascii=False)

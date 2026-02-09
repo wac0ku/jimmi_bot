@@ -55,7 +55,10 @@ def get_config() -> dict:
     with open(CONFIG_FILE, "r") as f:
         config = json.load(f)
 
-    # Override gemini_api_key from environment variable if present
+    # Override API keys from environment variables if present
+    if "GROQ_API_KEY" in os.environ:
+        config["groq_api_key"] = os.environ["GROQ_API_KEY"]
+    
     if "GEMINI_API_KEY" in os.environ:
         config["gemini_api_key"] = os.environ["GEMINI_API_KEY"]
     elif "gemini_api_key" in config and config["gemini_api_key"]:

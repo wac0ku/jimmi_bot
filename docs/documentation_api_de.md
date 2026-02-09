@@ -11,7 +11,11 @@ Dieses Modul kapselt die gesamte Logik für die Interaktion mit der Gemini API. 
 - Hochladen von Dateien zur temporären Verarbeitung.
 - Senden von Prompts und Dateien an das Gemini-Modell.
 - Empfangen und Zurückgeben der Antwort.
+- Senden von Prompts und Dateien an das Gemini-Modell.
+- Empfangen und Zurückgeben der Antwort.
 - Sicheres Löschen der temporär hochgeladenen Datei nach der Verarbeitung.
+
+*Hinweis: Diese Integration wird sowohl von der GUI, der CLI (`chatbot`) als auch der neuen TUI (`fancy`) genutzt.*
 
 ## 2. Kernfunktionen
 

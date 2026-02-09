@@ -1,2 +1,30 @@
+# Core CLI
+typer
+rich
+questionary
+
+# AI/NLP
+groq
+
+# Speech (optional - for voice command)
+SpeechRecognition
+pyttsx3
+
+# Data Processing (for tools)
+pandas
+openpyxl
+python-docx
+PyPDF2
+matplotlib
+ics
+
+# Web Search
+googlesearch-python
+
+# Utility
 ratelimit
 backoff
+python-dotenv
+
+# TUI (Fancy CLI)
+textual
