@@ -210,7 +210,25 @@ class JimmiBotTUI(App):
             chat_log.write(Panel(str(result), title="Jimmi", border_style="green"))
             
         except Exception as e:
-            chat_log.write(Panel(f"Error: {e}", title="Error", border_style="red"))
+            error_message = str(e)
+            if "401" in error_message or "API Key" in error_message or "authentication" in error_message.lower():
+                 chat_log.write(Panel(
+                     "[bold red]Authentifizierungsfehler![/bold red]\n\n"
+                     "Bitte überprüfen Sie Ihren GROQ_API_KEY in der .env Datei.\n"
+                     "Sie benötigen einen kostenlosen Key von https://console.groq.com",
+                     title="Fehler",
+                     border_style="red"
+                 ))
+            elif "429" in error_message:
+                 chat_log.write(Panel(
+                     "[bold red]Rate Limit erreicht![/bold red]\n\n"
+                     "Sie haben zu viele Anfragen in kurzer Zeit gesendet.\n"
+                     "Bitte warten Sie einen Moment.",
+                     title="Fehler",
+                     border_style="red"
+                 ))
+            else:
+                chat_log.write(Panel(f"Ein Fehler ist aufgetreten: {e}", title="Error", border_style="red"))
 
 
 

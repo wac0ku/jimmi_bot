@@ -388,6 +388,10 @@ def execute_terminal_command(command: str):
     Führt einen Shell-Befehl auf dem System aus und gibt die Ausgabe zurück.
     WARNUNG: Mächtiges Werkzeug. Nur verwenden, wenn der Benutzer explizit danach fragt.
     """
+    forbidden_commands = ["del", "rm", "format", "shutdown", "taskkill", "deltree"]
+    if any(cmd in command.lower().split() for cmd in forbidden_commands):
+        return "Sicherheitswarnung: Dieser Befehl steht auf der Blockliste und wurde nicht ausgeführt."
+
     try:
         # Run the command and capture output
         result = subprocess.run(

@@ -35,15 +35,22 @@ Wir haben den Einstieg noch einfacher gemacht:
 
 Jimmi Bot nimmt Ihre Anweisung (z.B. "Fasse die ersten 10 Zeilen der Datei 'report.txt' zusammen") und wandelt sie mithilfe eines lokalen Sprachmodells (LLM) in ausführbaren Python-Code um. Dieser Code nutzt eine Bibliothek von vordefinierten **Werkzeugen** (`tools.py`), um auf Dateien zuzugreifen, Berechnungen durchzuführen oder andere Aktionen auszuführen. Bevor der generierte Code ausgeführt wird, wird er Ihnen zur Überprüfung angezeigt und erfordert Ihre Zustimmung.
 
-## 📦 Installation
+## 📦 Installation & Start
+
+### Schnellstart (Windows)
+
+Wir haben den Einstieg so einfach wie möglich gemacht:
+
+1.  **Repository herunterladen** (oder klonen).
+2.  **Doppelklick auf `install.bat`**: Dies installiert automatisch Python (falls nötig), erstellt eine virtuelle Umgebung und lädt alle Abhängigkeiten herunter.
+3.  **API Key setzen**: Tragen Sie Ihren Groq API Key in die erstellte `.env` Datei ein.
+4.  **Doppelklick auf `start.bat`**: Startet sofort die moderne Benutzeroberfläche.
+
+### Manuelle Installation (Experten / Linux / Mac)
 
 Die Installation dauert mit `uv` weniger als 2 Minuten.
 
-### Empfohlene Methode: Verwendung von `uv`
-
-`uv` ist ein extrem schneller Python-Paketmanager, der den Einrichtungsprozess erheblich beschleunigt.
-
-1.  **Ollama einrichten:**
+1.  **Projekt einrichten:**
     - Installieren Sie [Ollama](https://ollama.com/) für Ihr Betriebssystem.
     - Laden Sie die benötigten KI-Modelle herunter:
       ```bash

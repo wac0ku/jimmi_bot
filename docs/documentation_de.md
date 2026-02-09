@@ -21,12 +21,18 @@ Jimmi Bot nutzt die **Groq API** (mit **Llama 3.3 70B**), um Ihre natürlichen S
 
 ## 📦 Installation
 
-### Schnelle Installation (Windows)
-1. **Repository klonen** (oder herunterladen).
-2. **`install.bat` ausführen**: Doppelklick auf die Datei. Dies installiert Python (falls nötig), erstellt eine virtuelle Umgebung und installiert alle Abhängigkeiten.
-3. **Groq API Key setzen**: Tragen Sie Ihren Key in die `.env` Datei ein.
+### Schnellstart (Windows)
 
-### Manuelle Installation (Experten)
+Für Windows-Nutzer stehen Batch-Skripte zur Verfügung, die die Einrichtung automatisieren:
+
+1.  **`install.bat`**: Führen Sie dieses Skript aus, um die gesamte Umgebung einzurichten. Es prüft auf Python, erstellt das venv und installiert alle Pakete.
+2.  **`start.bat`**: Startet die Anwendung im Fancy TUI Modus.
+
+### Manuelle Installation (Linux / macOS / Experten)
+
+Die Installation dauert mit `uv` weniger als 2 Minuten.
+
+### Empfohlene Methode: Verwendung von `uv`
 ```bash
 python -m venv .venv
 .venv\Scripts\activate
