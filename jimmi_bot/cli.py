@@ -12,7 +12,6 @@ from pathlib import Path
 import questionary
 import speech_recognition as sr
 import typer
-import google.generativeai as genai
 import pandas as pd
 import docx
 from PyPDF2 import PdfReader
