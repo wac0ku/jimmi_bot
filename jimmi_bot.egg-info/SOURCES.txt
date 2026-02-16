@@ -11,6 +11,8 @@ jimmi_bot/executor.py
 jimmi_bot/generator.py
 jimmi_bot/gui.py
 jimmi_bot/tools.py
+jimmi_bot/tools_utf8.py
+jimmi_bot/tui.py
 jimmi_bot.egg-info/PKG-INFO
 jimmi_bot.egg-info/SOURCES.txt
 jimmi_bot.egg-info/dependency_links.txt
@@ -19,3 +21,4 @@ jimmi_bot.egg-info/requires.txt
 jimmi_bot.egg-info/top_level.txt
 tests/test_api_integration.py
 tests/test_cli.py
+tests/test_nlp_integration.py

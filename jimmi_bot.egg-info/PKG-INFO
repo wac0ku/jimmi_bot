@@ -11,8 +11,23 @@ Classifier: Operating System :: OS Independent
 Requires-Python: >=3.10
 Description-Content-Type: text/markdown
 License-File: LICENSE
+Requires-Dist: typer
+Requires-Dist: rich
+Requires-Dist: questionary
+Requires-Dist: groq
+Requires-Dist: SpeechRecognition
+Requires-Dist: pyttsx3
+Requires-Dist: pandas
+Requires-Dist: openpyxl
+Requires-Dist: python-docx
+Requires-Dist: PyPDF2
+Requires-Dist: matplotlib
+Requires-Dist: ics
+Requires-Dist: googlesearch-python
 Requires-Dist: ratelimit
 Requires-Dist: backoff
+Requires-Dist: python-dotenv
+Requires-Dist: textual
 Dynamic: author
 Dynamic: author-email
 Dynamic: classifier
@@ -34,38 +49,54 @@ Dynamic: summary
 
 - **🤖 Intelligente Aufgabenlösung**: Löst komplexe Anfragen durch die dynamische Generierung von Python-Code.
 - **🗣️ Sprach- & Textsteuerung**: Interagieren Sie per Texteingabe, im interaktiven Chat oder hands-free über den `voice`-Befehl.
+- **🖥️ Fancy TUI**: Erleben Sie eine moderne, grafische Oberfläche im Terminal (Cyberpunk-Design) mit `jimmi_bot fancy`.
+- **💻 Terminal-Steuerung**: Führen Sie beliebige Systembefehle per natürlicher Sprache aus (z.B. "Liste alle Dateien auf").
 - **📂 Umfassende Dateiverwaltung**: Finden, lesen und durchsuchen Sie Dateien in Ihrem System.
 - **📊 Datenanalyse & Office**: Analysieren Sie Excel-Dateien, lesen Sie Word-Dokumente und erstellen Sie Diagramme.
 - **🗓️ Kalender-Integration**: Behalten Sie den Überblick über Ihre Termine durch das Lesen von `.ics`-Kalenderdateien.
 - **🌐 Web-Suche**: Führen Sie Google-Suchen direkt aus der Kommandozeile durch.
-- **🔒 Sicher & Privat**: Läuft zu 100% offline auf Ihrem System. Holt vor jedem potenziellen Dateizugriff Ihre explizite Einwilligung ein.
+- **🔒 Sicher & Privat**: Läuft zu 100% offline auf Ihrem System (optional Cloud). Holt vor jedem potenziellen Dateizugriff Ihre explizite Einwilligung ein.
 - **🔧 Leicht erweiterbar**: Fügen Sie einfach neue Tools hinzu, um die Fähigkeiten des Bots zu erweitern.
 
-### ☁️ Neu: GUI und Cloud-Integration (Gemini API)
+- **🖥️ Fancy TUI**: Erleben Sie eine moderne, grafische Oberfläche im Terminal (Cyberpunk-Design) mit `jimmi_bot fancy`.
+  - `Ctrl+C`: Beendet die Anwendung.
+  - `Ctrl+L`: Leert den Chat-Verlauf.
+  - `Ctrl+A`: Schaltet den **Agent Mode** ein/aus.
+- **🤖 Agent Mode (Beta)**: Schalten Sie mit `Ctrl+A` in der TUI den Agenten-Modus ein für proaktivere Hilfe und strukturierte Workspace-Verwaltung.
+- **💻 Terminal-Steuerung**: Führen Sie beliebige Systembefehle per natürlicher Sprache aus (z.B. "Liste alle Dateien auf", "Öffne den Taschenrechner").
+- **🛡️ Erhöhte Sicherheit**: Automatisierte Validierung und Blacklist für gefährliche Befehle (z.B. `rm`, `del`, `format`).
+- **🚀 High-Speed AI**: Nutzt die ultra-schnelle **Groq API** (Llama 3.3 70B) für blitzschnelle Antworten.
+- **📂 Transparente Dateiverwaltung**: Erhalten Sie bei jeder Dateioperation den vollständigen absoluten Pfad zur besseren Kontrolle.
+- **📊 Datenanalyse & Office**: Analysieren Sie Excel-Dateien, lesen Sie Word-Dokumente und erstellen Sie Diagramme.
+- **🗓️ Kalender-Integration**: Behalten Sie den Überblick über Ihre Termine durch das Lesen von `.ics`-Kalenderdateien.
+- **🌐 Web-Suche**: Führen Sie Google-Suchen direkt aus der Kommandozeile durch.
+- **🔒 Sicher & Privat**: Läuft lokal (oder via Groq API). Holt vor jedem potenziellen Dateizugriff Ihre explizite Einwilligung ein.
 
-Zusätzlich zum lokalen Modus bietet Jimmi Bot jetzt eine optionale, Cloud-erweiterte Funktionalität über eine grafische Benutzeroberfläche (GUI).
-
-- **📎 Clippy-ähnliche GUI**: Starten Sie den Bot mit `jimmi_bot gui` für ein kleines, immer verfügbares Fenster, das über ein System-Tray-Icon zugänglich ist.
-- **🚀 Leistungsstarke Dokumentenverarbeitung**: Nutzen Sie die Power der Google Gemini API für komplexe Aufgaben mit **PDF, XLSX, DOCX und PPTX**-Dateien.
-    - **PDF**: Inhalte zusammenfassen, Text extrahieren, in andere Formate konvertieren.
-    - **XLSX**: Spalten summieren, Daten analysieren, Trends erkennen.
-    - **DOCX**: Dokumente zusammenfassen, Inhalte suchen und ersetzen.
-    - **PPTX**: Folieninhalte extrahieren und zusammenfassen.
-- **🔒 DSGVO-Konform**: Ihre Privatsphäre ist geschützt. Vor jeder Übertragung von Daten an die Gemini API wird Ihre **explizite Zustimmung** eingeholt. Es werden keine Daten ohne Ihre Erlaubnis in der Cloud gespeichert.
+### ⚡ Neu: Einfache Installation & Start
+Wir haben den Einstieg noch einfacher gemacht:
+- **`install.bat`**: Ein-Klick-Installation aller Abhängigkeiten.
+- **`start.bat`**: Startet sofort den modernen TUI-Modus.
 
 ## ⚙️ How it Works
 
 Jimmi Bot nimmt Ihre Anweisung (z.B. "Fasse die ersten 10 Zeilen der Datei 'report.txt' zusammen") und wandelt sie mithilfe eines lokalen Sprachmodells (LLM) in ausführbaren Python-Code um. Dieser Code nutzt eine Bibliothek von vordefinierten **Werkzeugen** (`tools.py`), um auf Dateien zuzugreifen, Berechnungen durchzuführen oder andere Aktionen auszuführen. Bevor der generierte Code ausgeführt wird, wird er Ihnen zur Überprüfung angezeigt und erfordert Ihre Zustimmung.
 
-## 📦 Installation
+## 📦 Installation & Start
+
+### Schnellstart (Windows)
+
+Wir haben den Einstieg so einfach wie möglich gemacht:
+
+1.  **Repository herunterladen** (oder klonen).
+2.  **Doppelklick auf `install.bat`**: Dies installiert automatisch Python (falls nötig), erstellt eine virtuelle Umgebung und lädt alle Abhängigkeiten herunter.
+3.  **API Key setzen**: Tragen Sie Ihren Groq API Key in die erstellte `.env` Datei ein.
+4.  **Doppelklick auf `start.bat`**: Startet sofort die moderne Benutzeroberfläche.
+
+### Manuelle Installation (Experten / Linux / Mac)
 
 Die Installation dauert mit `uv` weniger als 2 Minuten.
 
-### Empfohlene Methode: Verwendung von `uv`
-
-`uv` ist ein extrem schneller Python-Paketmanager, der den Einrichtungsprozess erheblich beschleunigt.
-
-1.  **Ollama einrichten:**
+1.  **Projekt einrichten:**
     - Installieren Sie [Ollama](https://ollama.com/) für Ihr Betriebssystem.
     - Laden Sie die benötigten KI-Modelle herunter:
       ```bash

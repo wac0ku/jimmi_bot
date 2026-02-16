@@ -8,10 +8,12 @@ um Path-Traversal-Angriffe und den Zugriff auf beliebige Systemdateien zu verhin
 """
 
 import os
+import json
 from datetime import datetime, timedelta
 from pathlib import Path
 import re
 import subprocess
+from loguru import logger
 
 import docx
 import ics
@@ -19,6 +21,9 @@ import matplotlib
 import matplotlib.pyplot as plt
 import pandas as pd
 import pyttsx3
+import pyperclip
+import psutil
+import platform
 from googlesearch import search
 from PyPDF2 import PdfReader
 
@@ -45,6 +50,7 @@ def _secure_path(filename: str) -> Path:
 
     # Stellt sicher, dass der resultierende Pfad immer noch im SAFE_WORKDIR liegt
     if SAFE_WORKDIR not in abs_path.parents and abs_path != SAFE_WORKDIR:
+        logger.warning(f"Sicherheitsverletzung: Zugriff auf Pfad außerhalb des Arbeitsbereichs versucht: {filename}")
         raise PermissionError(
             f"Zugriff verweigert: Der Pfad '{filename}' liegt außerhalb des sicheren Arbeitsverzeichnisses."
         )
@@ -58,6 +64,7 @@ TOOL_REGISTRY = {}
 
 def register_tool(func):
     """Ein Dekorator, um eine Funktion als Werkzeug zu registrieren."""
+    logger.debug(f"Registriere Werkzeug: {func.__name__}")
     TOOL_REGISTRY[func.__name__] = func
     return func
 
@@ -350,16 +357,29 @@ def create_bar_chart(
 @register_tool
 def google_search(query: str, num_results: int = 5):
     """
-    Führt eine Google-Suche durch und gibt die Top-Ergebnisse zurück.
+    Führt eine Google-Suche durch und gibt Titel, URL und eine Kurzbeschreibung zurück.
     Verhindert die Verwendung von URLs, um SSRF-Risiken zu minimieren.
     """
+    logger.info(f"Führe Google-Suche aus: {query}")
     # SSRF-Mitigation: Prüfen, ob die Anfrage wie eine URL aussieht.
     if re.match(r"^\s*https?://", query, re.IGNORECASE):
+        logger.warning(f"Abgeblockte URL-Suche: {query}")
         return "Sicherheitsfehler: Direkte URL-Anfragen sind in der Suche nicht erlaubt."
+    
     try:
-        # Die 'search' Funktion gibt einen Generator zurück, wir konvertieren ihn in eine Liste.
-        return list(search(query, num_results=num_results))
+        results = list(search(query, num_results=num_results, advanced=True))
+        formatted_results = []
+        for i, res in enumerate(results, 1):
+            formatted_results.append(
+                f"{i}. {res.title}\n   Link: {res.url}\n   Info: {res.description}\n"
+            )
+        
+        if not formatted_results:
+            return "Keine Ergebnisse gefunden."
+            
+        return "\n".join(formatted_results)
     except Exception as e:
+        logger.exception(f"Fehler bei der Google-Suche: {query}")
         return f"Fehler bei der Google-Suche: {e}"
 
 
@@ -416,4 +436,56 @@ def execute_terminal_command(command: str):
             
         return output.strip()
     except Exception as e:
+        logger.exception(f"Fehler bei der Ausführung des Befehls: {command}")
         return f"Fehler bei der Ausführung des Befehls: {e}"
+
+
+@register_tool
+def get_system_info():
+    """
+    Gibt grundlegende Systeminformationen zurück (OS, CPU, RAM).
+    """
+    try:
+        info = {
+            "System": platform.system(),
+            "Release": platform.release(),
+            "Version": platform.version(),
+            "Architecture": platform.machine(),
+            "Processor": platform.processor(),
+            "RAM": f"{round(psutil.virtual_memory().total / (1024**3), 2)} GB"
+        }
+        return json.dumps(info, indent=2)
+    except Exception as e:
+        return f"Fehler beim Abrufen der Systeminfos: {e}"
+
+
+@register_tool
+def manage_clipboard(action: str, text: str = ""):
+    """
+    Verwaltet die Zwischenablage. 'action' kann 'copy' oder 'paste' sein.
+    'text' wird nur für 'copy' benötigt.
+    """
+    try:
+        if action == "copy":
+            pyperclip.copy(text)
+            return "Text in Zwischenablage kopiert."
+        elif action == "paste":
+            return pyperclip.paste()
+        else:
+            return "Ungültige Aktion. Verwenden Sie 'copy' oder 'paste'."
+    except Exception as e:
+        return f"Fehler bei der Zwischenablage: {e}"
+
+
+@register_tool
+def list_processes(count: int = 10):
+    """
+    Listet die 'count' aktivsten Prozesse nach CPU-Auslastung auf.
+    """
+    try:
+        processes = []
+        for proc in sorted(psutil.process_iter(['pid', 'name', 'cpu_percent']), key=lambda x: x.info['cpu_percent'], reverse=True)[:count]:
+            processes.append(f"PID: {proc.info['pid']}, Name: {proc.info['name']}, CPU: {proc.info['cpu_percent']}%")
+        return "\n".join(processes) if processes else "Keine Prozesse gefunden."
+    except Exception as e:
+        return f"Fehler beim Auflisten der Prozesse: {e}"

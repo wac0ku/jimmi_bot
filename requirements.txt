@@ -2,6 +2,8 @@
 typer
 rich
 questionary
+prompt_toolkit
+cryptography
 
 # AI/NLP
 groq
@@ -28,3 +30,6 @@ python-dotenv
 
 # TUI (Fancy CLI)
 textual
+pyperclip
+psutil
+loguru

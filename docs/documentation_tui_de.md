@@ -1,10 +1,8 @@
-# Jimmi Bot: Fancy TUI Dokumentation
+# Jimmi Bot: TUI Dokumentation
 
-Jimmi Bot bietet nun eine moderne, grafische Benutzeroberfläche direkt in Ihrem Terminal, basierend auf dem `Textual`-Framework. Dieser Modus ("Fancy CLI") bietet eine verbesserte Benutzererfahrung mit Mausunterstützung, reichhaltiger Textformatierung und einem "Cyberpunk"-Design.
+Jimmi Bot bietet eine moderne, grafische Benutzeroberfläche direkt in Ihrem Terminal, basierend auf dem `Textual`-Framework. Die TUI bietet eine verbesserte Benutzererfahrung mit Mausunterstützung und reichhaltiger Textformatierung.
 
 ## Starten der TUI
-
-Um die TUI zu starten, verwenden Sie den Befehl:
 
 ```bash
 jimmi_bot fancy
@@ -15,43 +13,65 @@ jimmi_bot fancy
 Die Oberfläche ist in mehrere Bereiche unterteilt:
 
 ### 1. Sidebar (Links)
-Hier finden Sie eine Übersicht über den Status des Bots und eine Liste der wichtigsten Werkzeuge. 
-- **Status**: Zeigt an, ob der Bot online ist und in welchem Modus er läuft.
-- **Tools**: Eine Referenzliste der verfügbaren Fähigkeiten.
+- **Werkzeuge**: Übersicht der verfügbaren Fähigkeiten
+- **Status**: Verbindungsstatus und aktueller Agent-Modus
+- **Agent-Modus**: Zeigt an ob 🛡️ Überwacht oder ⚡ Autonom aktiv ist
 
 ### 2. Chat-Verlauf (Mitte)
-Dies ist der Hauptbereich, in dem die Kommunikation stattfindet.
-- **Benutzer-Nachrichten**: Erscheinen rechtsbündig in Cyan.
-- **Bot-Antworten**: Erscheinen linksbündig in Grün.
-- **System-Meldungen**: Statusmeldungen und Pläne werden in Gelb angezeigt.
-- **Formatierung**: Die TUI unterstützt Markdown (Fett, Kursiv, Listen, Code-Blöcke) für eine bessere Lesbarkeit.
+Der Hauptbereich für die Kommunikation:
+- **Ihre Eingaben**: Erscheinen als Panel mit Titel "Du"
+- **Geplante Aktion**: Zeigt das gewählte Werkzeug und Parameter in lesbarer Form
+- **Ergebnis**: Das Ergebnis der ausgeführten Aktion
+- **Fortschrittsphasen**: 🔍 Analysiere → 📋 Plan → ⚙️ Ausführung → ✓ Ergebnis
 
 ### 3. Eingabezeile (Unten)
-Hier geben Sie Ihre Befehle in natürlicher Sprache ein. Drücken Sie `Enter`, um den Befehl abzusenden.
+Geben Sie Ihre Befehle in natürlicher Sprache ein. Drücken Sie `Enter` zum Absenden.
 
-## Funktionen & Workflow
+## Prompt-History
 
-### Asynchrone Verarbeitung
-Im Gegensatz zur klassischen CLI blockiert die TUI nicht, während der Bot "denkt" oder eine Aufgabe ausführt. Sie können weiterhin durch den Chat-Verlauf scrollen oder die Sidebar betrachten. Ein "Thinking..."-Indikator zeigt an, dass der Bot beschäftigt ist.
+Nutzen Sie die **Pfeiltaste Hoch (↑)** und **Pfeiltaste Runter (↓)** um durch vorherige Eingaben zu blättern. Die History bleibt innerhalb einer Sitzung erhalten.
 
-### Transparenz ("Plan")
-Bevor der Bot einen Befehl ausführt, zeigt er kurz seinen "Plan" an (den von **Groq Llama 3.3 70B** generierten JSON-Tool-Aufruf). Dies gibt Ihnen Einblick in die internen Entscheidungen der KI.
+## Agent-Modus
 
-### Terminal-Integration & PC-Steuerung
-Sie können den Bot anweisen, Terminal-Befehle auszuführen:
-> "Führe `echo Hallo` aus"
-> "Zeige mir alle Dateien in diesem Ordner"
+Der Agent-Modus bestimmt, ob Aktionen automatisch oder mit Ihrer Bestätigung ausgeführt werden:
 
-Das Ergebnis wird direkt im Chat-Verlauf formatiert angezeigt.
+### 🛡️ Überwacht (Standard)
+- Der Bot zeigt Ihnen den Plan vor der Ausführung
+- Sie bestätigen jede Aktion einzeln
+- **Empfohlen für den Einstieg**
+
+### ⚡ Autonom
+- Der Bot führt Aktionen sofort aus
+- Keine Bestätigung erforderlich
+- **Für erfahrene Nutzer, die dem Bot vertrauen**
+
+Umschalten mit `Strg+A` in der TUI oder über die Konfiguration:
+```bash
+jimmi_bot config agent-mode autonomous
+jimmi_bot config agent-mode supervised
+```
+
+## Fortschrittsanzeige
+
+Die TUI zeigt den Verarbeitungsfortschritt in nachvollziehbaren Phasen:
+
+1. **🔍 Analysiere Anfrage...** – Die KI versteht Ihre Aufgabe
+2. **📋 Geplante Aktion** – Zeigt das gewählte Werkzeug und Parameter (z.B. "🌐 Google-Suche, Suchbegriff: Python Tutorial")
+3. **⚙️ Führe Aktion aus...** – Das Werkzeug wird ausgeführt
+4. **✓ Ergebnis** – Das formatierte Ergebnis wird angezeigt
 
 ## Tastenkürzel
 
-- `Ctrl+C`: Beendet die Anwendung.
-- `Ctrl+L`: Leert den Chat-Verlauf.
-- `Ctrl+A`: Schaltet den **Agent Mode** ein/aus (proaktives Verhalten).
+| Tastenkombination | Aktion |
+|-------------------|--------|
+| `Strg+C` | Beendet die Anwendung |
+| `Strg+L` | Leert den Chat-Verlauf |
+| `Strg+A` | Schaltet den Agent-Modus um |
+| `↑` / `↓` | Durch Eingabe-History blättern |
 
 ## Fehlerbehebung
 
 Sollte die TUI nicht starten:
 1. Stellen Sie sicher, dass `textual` installiert ist: `pip install textual`
-2. Prüfen Sie, ob Ihr Terminal Farben und Unicode unterstützt (empfohlen: Windows Terminal, iTerm2, etc.).
+2. Prüfen Sie, ob Ihr Terminal Farben und Unicode unterstützt (empfohlen: Windows Terminal, iTerm2).
+3. Prüfen Sie den Groq API Key in der `.env` Datei.

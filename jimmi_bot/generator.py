@@ -7,6 +7,7 @@ from groq import Groq
 from ratelimit import limits, RateLimitException
 from backoff import on_exception, expo
 
+from loguru import logger
 from jimmi_bot.config import get_config
 from jimmi_bot.tools import TOOL_REGISTRY
 
@@ -74,9 +75,12 @@ class CodeGenerator:
             )
 
         system_prompt = (
-            "Du bist ein hochproduktiver KI-Assistent, spezialisiert auf die Automatisierung von Office-Aufgaben und die Steuerung des Computers per natürlicher Sprache.\n"
+            "Du bist ein hochproduktiver KI-Assistent, spezialisiert auf die Automatisierung von Office-Aufgaben und die Steuerung des Computers per natürlicher Sprache. "
+            "Du agierst wie ein Terminal-basiertes Betriebssystem-Interface.\n"
             f"{agent_instruction}"
             "Deine Aufgabe ist es, die Benutzeranfrage zu analysieren und das am besten geeignete Werkzeug zur Lösung der Aufgabe auszuwählen.\n"
+            "Wenn eine Aufgabe mehrere Schritte erfordert, löse sie Schritt für Schritt. "
+            "Nach jedem Tool-Aufruf erhältst du das Ergebnis und kannst den nächsten Schritt einleiten.\n"
             "Gib deine Antwort AUSSCHLIESSLICH als valides JSON-Objekt zurück. Das JSON-Objekt muss die folgenden zwei Schlüssel enthalten:\n"
             "1. 'tool_name': Der Name des Werkzeugs, das aufgerufen werden soll.\n"
             "2. 'args': Ein Objekt, das die Argumente für das Werkzeug enthält.\n"
@@ -100,6 +104,7 @@ class CodeGenerator:
 
         # Add the new user prompt
         messages.append({"role": "user", "content": prompt})
+        logger.info(f"Generiere Tool-Aufruf für Prompt: '{prompt[:50]}...'")
 
         try:
             response = self.client.chat.completions.create(
@@ -119,8 +124,12 @@ class CodeGenerator:
             
             # Basic validation to ensure it's likely a JSON
             if not (json_string.startswith('{') and json_string.endswith('}')):
+                logger.error(f"LLM hat kein valides JSON zurückgegeben: {json_string}")
                 raise ValueError(f"LLM hat kein valides JSON-Objekt zurückgegeben: {json_string[:100]}...")
+            
+            logger.debug(f"Tool-Aufruf generiert: {json_string}")
             return json_string
         except Exception as e:
             error_msg = f"Fehler bei der Tool-Generierung durch Groq: {str(e)}"
+            logger.exception(error_msg)
             return json.dumps({"tool_name": "error", "args": {"message": error_msg}}, ensure_ascii=False)

@@ -1,96 +1,87 @@
 # 🚀 Jimmi Bot: Your Productive Office Assistant
 
-**Jimmi Bot** is an intelligent, local AI assistant designed to automate and simplify your daily office tasks. It's fast, secure, extensible, and can solve complex problems by dynamically generating Python code.
-
-[![CI](https://github.com/wac0ku/jimmi-bot/actions/workflows/ci.yml/badge.svg)](https://github.com/wac0ku/jimmi-bot/actions/workflows/ci.yml)
+**Jimmi Bot** is an intelligent AI assistant designed to automate and simplify your daily office tasks. It uses the **Groq API** (Llama 3.3 70B) for fast natural language processing and a local tool registry for secure execution.
 
 ## ✨ Features
 
-- **🤖 Intelligent Task Solving**: Addresses complex requests by dynamically generating Python code.
-- **🗣️ Voice & Text Control**: Interact via text input, interactive chat, or hands-free using the `voice` command.
-- **📂 Comprehensive File Management**: Find, read, and search files on your system.
-- **📊 Data Analysis & Office**: Analyze Excel files, read Word documents, and create charts.
-- **🗓️ Calendar Integration**: Keep track of your appointments by reading `.ics` calendar files.
-- **🌐 Web Search**: Perform Google searches directly from the command line.
-- **🔒 Secure & Private**: Runs 100% offline on your system. Requires your explicit consent before any potential file access.
-- **🔧 Easily Extensible**: Easily add new tools to expand the bot's capabilities.
+- **🤖 Intelligent Task Solving**: Analyzes natural language and selects the right tool from the registry
+- **🖥️ Modern TUI**: Beautiful terminal UI with sidebar and chat history (`jimmi_bot fancy`)
+- **⬆️ Prompt History**: Arrow up/down to cycle through previous inputs
+- **🤖 Agent Mode**: Choose between **Supervised** (confirm each action) and **Autonomous** (agent handles everything)
+- **📊 Progress View**: Step-by-step phases (Analysis → Plan → Execution → Result)
+- **💻 PC Control**: Execute system commands via natural language
+- **📂 File Management**: Find, read, and search files in the secure workspace
+- **📊 Data Analysis & Office**: Analyze Excel files, read Word/PDF documents, create charts
+- **🗓️ Calendar Integration**: Read `.ics` calendar files for upcoming events
+- **🌐 Web Search**: Google searches directly from the command line
+- **🔒 Secure & Private**: Sandboxed workspace, command blacklist, encrypted API keys
+- **🔧 Easily Extensible**: Add new tools by decorating functions with `@register_tool`
 
 ## ⚙️ How it Works
 
-Jimmi Bot takes your instruction (e.g., "Summarize the first 10 lines of 'report.txt'") and converts it into executable Python code using a local large language model (LLM). This code utilizes a library of predefined **tools** (`tools.py`) to access files, perform calculations, or execute other actions. Before the generated code is executed, it is displayed to you for review and requires your consent.
+Jimmi Bot uses the **Groq API** (with **Llama 3.3 70B**) to understand your natural language instructions. The LLM analyzes your request, selects the appropriate tool from the registry, and generates a precise JSON plan that is executed locally – no dynamic code execution, only safe function calls.
 
 ## 📦 Installation
 
-Installation takes less than 5 minutes.
+### Quick Start (Windows)
 
-1.  **Set up Ollama:**
-    - Install [Ollama](https://ollama.com/) for your operating system.
-    - Download the required AI models:
-      ```bash
-      ollama pull phi3:mini
-      ollama pull gemma2:2b # Optional, alternative model
-      ```
+1. Double-click **`install.bat`** – Sets up the virtual environment and installs all dependencies
+2. Set your Groq API Key in the `.env` file
+3. Double-click **`start.bat`** – Launches the modern TUI
 
-2.  **Install Dependencies:**
-    *Note: For the voice function on Linux/macOS, you might need to install `portaudio` (`sudo apt-get install portaudio19-dev` or `brew install portaudio`) and `PyAudio` (`pip install PyAudio`).*
-    ```bash
-    pip install -r requirements.txt
-    ```
+### Manual Installation
 
-3.  **Install Bot:**
-    Install the package in "editable" mode so that code changes take effect immediately:
-    ```bash
-    pip install -e .
-    ```
+```bash
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# macOS/Linux:
+source .venv/bin/activate
+
+pip install -r requirements.txt
+pip install -e .
+```
+
+*Note: For the voice function on Linux/macOS, you may need `portaudio` (`sudo apt-get install portaudio19-dev` or `brew install portaudio`).*
 
 ## 🚀 Usage
 
-Jimmi Bot offers various modes for interaction.
-
-### Interactive Chat
-Start a continuous dialogue with the bot.
 ```bash
+# Modern TUI (Recommended)
+jimmi_bot fancy
+
+# Interactive Chat
 jimmi_bot interactive
-```
 
-### Single Command
-Execute a single, specific task.
-```bash
+# Single Command
 jimmi_bot run "Sum the 'Sales' column in 'sales_data.xlsx'"
-jimmi_bot run "Read the appointments for the next 3 days from my calendar 'private.ics'"
-```
 
-### Voice Chat
-Control the bot with your voice.
-```bash
+# Voice Mode
 jimmi_bot voice
-```
 
-### List Tools
-Display all available tools that the bot can use.
-```bash
+# Toggle Agent Mode
+jimmi_bot config agent-mode autonomous    # Agent handles everything
+jimmi_bot config agent-mode supervised    # You confirm each action
+
+# List Available Tools
 jimmi_bot list-tools
-```
-
-### Configuration
-Change the configuration, e.g., the language model used.
-```bash
-jimmi_bot config model gemma2:2b
 ```
 
 ## 🛠️ Available Tools
 
-Jimmi Bot has a set of tools categorized as follows:
-
-- **Voice Output**: `say`
-- **File Management**: `list_files_in_directory`, `read_text_file`, `search_string_in_file`
-- **Office Documents**: `sum_excel_column`, `sort_excel_file`, `read_word_document`
-- **Calendar & Appointments**: `get_upcoming_ics_events`
-- **Data Analysis**: `create_bar_chart`
-- **Web Search**: `google_search`
+| Category | Tools |
+|----------|-------|
+| Voice Output | `say` |
+| File Management | `list_files_in_directory`, `read_text_file`, `search_string_in_file` |
+| Office Documents | `sum_excel_column`, `sort_excel_file`, `filter_excel_file`, `read_word_document`, `read_pdf_document`, `create_word_document` |
+| Calendar | `get_upcoming_ics_events` |
+| Data Analysis | `create_bar_chart` |
+| Web Search | `google_search` |
+| Communication | `send_email` |
+| System & Terminal | `execute_terminal_command`, `get_system_info`, `manage_clipboard`, `list_processes` |
 
 Use `jimmi_bot list-tools` for a complete and up-to-date list.
 
 ## 🙌 Contributing
 
-Contributions are welcome! If you have ideas for new features or have found a bug, please read the [CONTRIBUTING.md](CONTRIBUTING.md) for more information.
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for more information.

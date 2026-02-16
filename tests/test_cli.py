@@ -1,9 +1,9 @@
 """
 Tests for the CLI module.
-
 """
 
-from unittest.mock import patch
+from unittest.mock import patch, MagicMock
+import json
 
 import pytest
 from typer.testing import CliRunner
@@ -12,23 +12,22 @@ from jimmi_bot.cli import app
 
 runner = CliRunner()
 
-# Hinweis: Diese Tests sind rudimentär und prüfen nur, ob die Befehle ohne Fehler durchlaufen.
-# Echte Tests würden Mocks für Ollama, Dateisysteme und Voice-APIs benötigen.
 
-
+@patch("jimmi_bot.cli.questionary")
 @patch("jimmi_bot.cli.CodeGenerator")
-def test_run_command(mock_codegenerator):
-    """Testet den 'run'-Befehl."""
-    # Configure the mock to return a simple, valid Python code string
+def test_run_command(mock_codegenerator, mock_questionary):
+    """Testet den 'run'-Befehl mit dem neuen Tool-Registry-Muster."""
     mock_instance = mock_codegenerator.return_value
-    mock_instance.generate.return_value = "print('Hello from mock')"
+    # The generator now returns a JSON tool call, not Python code
+    mock_instance.generate.return_value = json.dumps({
+        "tool_name": "say",
+        "args": {"text": "Hello from test"}
+    })
+    # Auto-confirm the tool execution
+    mock_questionary.confirm.return_value.ask.return_value = True
 
-    result = runner.invoke(
-        app, ["run", "erstelle eine datei namens test.txt"], input="y\n"
-    )
+    result = runner.invoke(app, ["run", "sag hallo"])
     assert result.exit_code == 0
-    assert "Generierter Code" in result.stdout
-    assert "Hello from mock" in result.stdout
 
 
 def test_config_command():
@@ -39,5 +38,14 @@ def test_config_command():
     assert "'model' wurde auf 'test_model' gesetzt" in result.stdout
 
 
-# Fügen Sie hier 6 weitere Tests für verschiedene Prompts hinzu
-# z.B. für Excel, Word, PDF-Extraktion etc.
+def test_version_command():
+    """Testet den 'version'-Befehl."""
+    result = runner.invoke(app, ["version"])
+    assert result.exit_code == 0
+    assert "Version" in result.stdout
+
+
+def test_list_tools_command():
+    """Testet den 'list-tools'-Befehl."""
+    result = runner.invoke(app, ["list-tools"])
+    assert result.exit_code == 0

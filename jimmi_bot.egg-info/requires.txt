@@ -1,2 +1,17 @@
+typer
+rich
+questionary
+groq
+SpeechRecognition
+pyttsx3
+pandas
+openpyxl
+python-docx
+PyPDF2
+matplotlib
+ics
+googlesearch-python
 ratelimit
 backoff
+python-dotenv
+textual

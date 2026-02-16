@@ -2,18 +2,27 @@
 
 import json
 import os
+import sys
 from pathlib import Path
 import getpass
 
 from cryptography.fernet import Fernet
+from loguru import logger
 from dotenv import load_dotenv
 
 load_dotenv()
 
 # Define a consistent path for the config file
 CONFIG_DIR = Path.home() / ".jimmi_bot"
+LOG_DIR = CONFIG_DIR / "logs"
+LOG_DIR.mkdir(parents=True, exist_ok=True)
 CONFIG_FILE = CONFIG_DIR / "config.json"
 KEY_FILE = CONFIG_DIR / "fernet.key"
+
+# Configure Loguru
+logger.remove() # Remove default handler
+logger.add(sys.stdout, format="<green>{time:YYYY-MM-DD HH:mm:ss}</green> | <level>{level: <8}</level> | <cyan>{name}</cyan>:<cyan>{function}</cyan>:<cyan>{line}</cyan> - <level>{message}</level>", level="INFO")
+logger.add(LOG_DIR / "jimmi.log", rotation="10 MB", retention="10 days", level="DEBUG")
 
 DEFAULT_CONFIG = {
     "model": "phi3:mini",
@@ -21,7 +30,11 @@ DEFAULT_CONFIG = {
     "consent_required": True,
     "gemini_model": "gemini-2.5-pro",
     "auto_execute_mode": False,
+    "agent_mode": "supervised",
 }
+
+# Prompt history file
+HISTORY_FILE = CONFIG_DIR / "prompt_history.txt"
 
 def load_or_generate_key():
     """Loads the Fernet key or generates a new one."""
