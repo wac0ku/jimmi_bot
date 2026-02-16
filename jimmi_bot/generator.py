@@ -30,30 +30,47 @@ class CodeGenerator:
         self.client = Groq(api_key=self.groq_api_key)
 
     def _get_tool_descriptions(self) -> str:
-        """Generates a detailed string of all available tools and their docstrings."""
+        """Generates a detailed string of all available tools, their arguments, and docstrings."""
+        import inspect
         descriptions = []
         for name, func in TOOL_REGISTRY.items():
+            sig = inspect.signature(func)
             doc = func.__doc__.strip() if func.__doc__ else "Keine Beschreibung verfügbar."
-            descriptions.append(f"- {name}: {doc.splitlines()[0]}")
+            # Format: - function_name(arg1, arg2=default): Description
+            descriptions.append(f"- {name}{sig}: {doc}")
         return "\n".join(descriptions)
 
     def _get_few_shot_examples(self) -> str:
         """Loads prompt/response pairs from the prompts/ directory to create few-shot examples."""
         examples = []
+        # Support both root-level prompts folder and package-level prompts folder
         prompts_dir = os.path.join(os.path.dirname(__file__), '..', 'prompts')
-        i = 1
-        while True:
+        if not os.path.isdir(prompts_dir):
+            prompts_dir = os.path.join(os.path.dirname(__file__), 'prompts')
+            
+        if not os.path.isdir(prompts_dir):
+            return ""
+
+        for i in range(1, 20): # Check up to 20 examples
             prompt_file = os.path.join(prompts_dir, f'prompt{i}.txt')
             response_file = os.path.join(prompts_dir, f'response{i}.txt')
+            
             if os.path.exists(prompt_file) and os.path.exists(response_file):
-                with open(prompt_file, 'r', encoding='utf-8') as f:
-                    prompt_content = f.read().strip()
-                with open(response_file, 'r', encoding='utf-8') as f:
-                    response_content = f.read().strip()
-                examples.append(f"Beispiel-Anfrage: {prompt_content}\nBeispiel-Antwort: {response_content}")
-                i += 1
-            else:
-                break
+                try:
+                    with open(prompt_file, 'r', encoding='utf-8') as f:
+                        prompt_content = f.read().strip()
+                    with open(response_file, 'r', encoding='utf-8') as f:
+                        response_content = f.read().strip()
+                    examples.append(f"Beispiel-Anfrage: {prompt_content}\nBeispiel-Antwort: {response_content}")
+                except Exception as e:
+                    logger.warning(f"Konnte Beispiel {i} nicht laden: {e}")
+            elif i > 5 and not os.path.exists(prompt_file): 
+                # Stop looking after 5 sequential missing files, or if file 1-5 is missing just skip it
+                # Logic: if we are at 6+ and file is missing, assume end of list.
+                # If 1-5 is missing, maybe just a gap.
+                if not os.path.exists(os.path.join(prompts_dir, f'prompt{i+1}.txt')):
+                    break
+                    
         return "\n\n".join(examples)
 
     @on_exception(expo, RateLimitException, max_tries=5)
