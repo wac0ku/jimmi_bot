@@ -1,13 +1,12 @@
-"Module for API integration with Gemini."
+"""Module for API integration with Gemini."""
 
 import getpass
 import os
 import time
 from collections import deque
-import tkinter as tk
-from tkinter import messagebox
 
 import google.generativeai as genai
+import questionary
 from rich.console import Console
 from rich.markdown import Markdown
 
@@ -55,20 +54,19 @@ def configure_gemini():
         return False
 
 
-def get_user_consent(parent_window):
+def get_user_consent():
     """
-    Asks for user consent to upload data to the Gemini API using a Tkinter dialog.
+    Asks for user consent to upload data to the Gemini API using a CLI prompt.
     """
-    return messagebox.askyesno(
-        "Data Upload Confirmation",
-        "Allow data to be sent to the Google Gemini API for processing?\n\n"  # Corrected newline escape
+    return questionary.confirm(
+        "Allow data to be sent to the Google Gemini API for processing?\n"
         "Your data will be used only for this request and will not be stored in the cloud.",
-        parent=parent_window,
-    )
+        default=True
+    ).ask()
 
 
 def process_document_with_gemini(
-    file_path: str, task_prompt: str, parent_window: tk.Tk
+    file_path: str, task_prompt: str
 ):
     """
     Processes a document using the Gemini API after getting user consent.
@@ -76,7 +74,6 @@ def process_document_with_gemini(
     Args:
         file_path (str): The absolute path to the document.
         task_prompt (str): The user's instruction for what to do with the document.
-        parent_window (tk.Tk): The parent Tkinter window for dialogs.
 
     Returns:
         str: The processed content from the Gemini API or an error message.
@@ -85,7 +82,7 @@ def process_document_with_gemini(
         return "[bold red]Error: File not found.[/bold red]"
 
     # 1. Check for consent
-    if not get_user_consent(parent_window):
+    if not get_user_consent():
         return "[bold yellow]Processing cancelled. User did not give consent for data upload.[/bold yellow]"
 
     # 2. Configure API (it's quick and handles key checking)
@@ -153,10 +150,6 @@ if __name__ == "__main__":
     # Example usage for testing this module directly
     # This part will not run when imported elsewhere.
 
-    # Create a dummy Tkinter root window for the message box
-    root = tk.Tk()
-    root.withdraw()  # Hide the root window
-
     # --- Test Case ---
     # Create a dummy file to test
     test_file = "test_document.txt"
@@ -169,7 +162,7 @@ if __name__ == "__main__":
     # Set your API key as an environment variable for this to work
     # For example: export GEMINI_API_KEY='your_key_here'
     if os.environ.get("GEMINI_API_KEY"):
-        result = process_document_with_gemini(file_path, prompt, root)
+        result = process_document_with_gemini(file_path, prompt)
         console.print("\n[bold green]Result:[/bold green]")
         console.print(Markdown(result))
     else:
@@ -178,7 +171,5 @@ if __name__ == "__main__":
         )
 
     # Clean up the dummy file
-    os.remove(test_file)
-
-    # Destroy the dummy window
-    root.destroy()
+    if os.path.exists(test_file):
+        os.remove(test_file)

@@ -2,7 +2,11 @@
 
 Dieses Skript definiert die Befehlszeilenschnittstelle (CLI) des Bots mit Typer.
 Es enthält Befehle zum Ausführen von Aufgaben, für interaktive Chats, Sprachsteuerung,
-Konfiguration und zum Auflisten der verfügbaren Werkzeuge."""
+Konfiguration und zum Auflisten der verfügbaren Werkzeuge.
+
+Refaktoriert: UI-Funktionen in ui.py, Thinking-Prozess in thinking.py,
+Prompt-Evaluierung in prompt_evaluator.py.
+"""
 
 import os
 import sys
@@ -18,22 +22,23 @@ import pandas as pd
 import docx
 from PyPDF2 import PdfReader
 from rich.console import Console
-from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
-from rich.json import JSON
-from rich.align import Align
-from rich.columns import Columns
-from rich.progress import Progress, SpinnerColumn, TextColumn
 from prompt_toolkit import PromptSession
 from prompt_toolkit.history import FileHistory
+from prompt_toolkit.key_binding import KeyBindings
 
 
 from jimmi_bot.config import get_config, set_config_value, HISTORY_FILE
-from jimmi_bot.executor import execute_tool_call
+from jimmi_bot.executor import execute_tool_call, execute_task_plan
 from jimmi_bot.generator import CodeGenerator
-# GUI import removed - project simplified to CLI only
 from jimmi_bot.tools import TOOL_REGISTRY, SAFE_WORKDIR
+from jimmi_bot.ui import (
+    console, clear_terminal, print_banner, print_error, print_success,
+    print_info, format_tool_plan, TOOL_VERSION,
+)
+from jimmi_bot.thinking import ThinkingProcess, ThinkingPhase
+from jimmi_bot.prompt_evaluator import PromptEvaluator, PromptComplexity
 
 try:
     import google.generativeai as genai
@@ -49,10 +54,8 @@ if sys.platform == "win32":
 
 
 TOOL_NAME = "Jimmi Bot"
-TOOL_VERSION = "2.0"
 
-# --- Rich Console and Typer App Initialization ---
-console = Console()
+# --- Typer App ---
 app = typer.Typer(
     help="🚀 Jimmi Bot: Ihr produktiver, lokaler KI-Assistent für das Büro. "
     "Automatisiert Aufgaben, analysiert Daten und hilft Ihnen im Alltag."
@@ -69,141 +72,59 @@ def _get_prompt_session() -> PromptSession:
     return _prompt_session
 
 
+def _get_key_bindings():
+    """Returns the key bindings for the prompt session."""
+    kb = KeyBindings()
+
+    @kb.add("f4")
+    def _(event):
+        """Toggles TTS on/off."""
+        config = get_config()
+        current_state = config.get("tts_enabled", False)
+        new_state = not current_state
+        set_config_value("tts_enabled", new_state)
+        
+        state_str = "[green]An[/green]" if new_state else "[red]Aus[/red]"
+        console.print(f"\n  🔊 Sprachausgabe: {state_str}")
+
+    @kb.add("f1")
+    def _(event):
+        """Shows help overlay."""
+        console.print("\n")
+        _show_shortcuts_help()
+
+    return kb
+
+
 def prompt_with_history(prompt_text: str = "➡️ Du: ") -> str:
-    """Prompts the user with arrow-key up/down history support."""
+    """Prompts the user with arrow-key up/down history support and key bindings."""
     try:
         session = _get_prompt_session()
-        return session.prompt(prompt_text)
+        return session.prompt(prompt_text, key_bindings=_get_key_bindings())
     except (EOFError, KeyboardInterrupt):
         return None
 
 
-# --- UI Helper Functions ---
-
-def clear_terminal():
-    os.system("cls" if os.name == "nt" else "clear")
-
-def print_banner():
-    banner = """
-                                                                                
-        ██╗██╗███╗   ███╗███╗   ███╗██╗    ██████╗  ██████╗ ████████╗       
-        ██║██║████╗ ████║████╗ ████║██║    ██╔══██╗██╔═══██╗╚══██╔══╝       
-        ██║██║██╔████╔██║██╔████╔██║██║    ██████╔╝██║   ██║   ██║          
-   ██   ██║██║██║╚██╔╝██║██║╚██╔╝██║██║    ██╔══██╗██║   ██║   ██║          
-   ╚█████╔╝██║██║ ╚═╝ ██║██║ ╚═╝ ██║██║    ██████╔╝╚██████╔╝   ██║          
-    ╚════╝ ╚═╝╚═╝     ╚═╝╚═╝     ╚═╝╚═╝    ╚═════╝  ╚═════╝    ╚═╝          
-██████╗ ██╗   ██╗    ██╗    ██╗ █████╗  ██████╗ ██████╗ ██╗  ██╗██╗   ██╗
-██╔══██╗╚██╗ ██╔╝    ██║    ██║██╔══██╗██╔════╝██╔═████╗██║ ██╔╝██║   ██║
-██████╔╝ ╚████╔╝     ██║ █╗ ██║███████║██║     ██║██╔██║█████╔╝ ██║   ██║
-██╔══██╗  ╚██╔╝      ██║███╗██║██╔══██║██║     ████╔╝██║██╔═██╗ ██║   ██║
-██████╔╝   ██║       ╚███╔███╔╝██║  ██║╚██████╗╚██████╔╝██║  ██╗╚██████╔╝
-╚═════╝    ╚═╝        ╚══╝╚══╝ ╚═╝  ╚═╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═╝ ╚═════╝ 
-                                                                                                                                                    
-    """
-    terminal_width = os.get_terminal_size().columns
-    centered_banner = "\n".join(line.center(terminal_width) for line in banner.split('\n'))
-    
-    console.print(centered_banner, style="bold #7aa2f7")
-    console.print("🚀 Jimmi Bot - Ihr produktiver, lokaler KI-Assistent für das Büro 🚀\n\n", style="bold #9ece6a", justify="center")
-
-def print_error(message: str):
-    """Zeigt eine standardisierte Fehlermeldung an."""
-    console.print(Panel(
-        Text(message, justify="center"),
-        title="[bold red]✗ Fehler[/bold red]",
-        border_style="red",
-        width=min(80, os.get_terminal_size().columns - 4),
-        padding=(1, 2),
-    ), justify="center")
-
-def print_success(message: str):
-    """Zeigt eine standardisierte Erfolgsmeldung an."""
-    console.print(Panel(
-        Text(message, justify="center"),
-        title="[bold green]✓ Erfolg[/bold green]",
-        border_style="green",
-        width=min(80, os.get_terminal_size().columns - 4),
-        padding=(1, 2),
-    ), justify="center")
-
-def print_info(message: str, title: str = "Info"):
-    """Zeigt eine standardisierte Informationsmeldung an."""
-    console.print(Panel(
-        Text(message, justify="center"),
-        title=f"[bold #7aa2f7]{title}[/bold #7aa2f7]",
+def _show_shortcuts_help():
+    """Zeigt eine kompakte Übersicht der Tastenkürzel."""
+    table = Table(
+        title="[bold #7aa2f7]⌨️ Tastenkürzel[/bold #7aa2f7]",
         border_style="#7aa2f7",
-        width=min(80, os.get_terminal_size().columns - 4),
-        padding=(1, 2),
-    ), justify="center")
-
-def centered_input(prompt_text: str) -> str:
-    """Zeigt eine Eingabeaufforderung mit History-Unterstützung an."""
-    return prompt_with_history(f"  {prompt_text} ")
-
-
-# --- Process View Helper ---
-
-def _format_tool_plan(tool_call_json: str) -> Panel:
-    """Formats a tool call JSON into a human-readable plan card."""
-    try:
-        plan = json.loads(tool_call_json)
-        tool_name = plan.get("tool_name", "Unbekannt")
-        args = plan.get("args", {})
-
-        # Map tool names to friendly German names
-        tool_labels = {
-            "google_search": "🌐 Google-Suche",
-            "read_text_file": "📄 Datei lesen",
-            "list_files_in_directory": "📂 Dateien auflisten",
-            "execute_terminal_command": "💻 Terminal-Befehl",
-            "sum_excel_column": "📊 Excel-Summe",
-            "sort_excel_file": "📊 Excel sortieren",
-            "filter_excel_file": "📊 Excel filtern",
-            "read_word_document": "📝 Word lesen",
-            "read_pdf_document": "📕 PDF lesen",
-            "create_word_document": "📝 Word erstellen",
-            "create_bar_chart": "📈 Diagramm erstellen",
-            "get_upcoming_ics_events": "🗓️ Kalender",
-            "send_email": "✉️ E-Mail senden",
-            "say": "🔊 Sprachausgabe",
-            "get_system_info": "💻 Systeminfo",
-            "manage_clipboard": "📋 Zwischenablage",
-            "list_processes": "⚙️ Prozessliste",
-            "search_string_in_file": "🔍 Datei durchsuchen",
-        }
-
-        friendly_name = tool_labels.get(tool_name, f"🔧 {tool_name}")
-
-        # Build a clean args display
-        args_lines = []
-        for key, value in args.items():
-            display_val = str(value)
-            if len(display_val) > 60:
-                display_val = display_val[:57] + "..."
-            args_lines.append(f"  [dim]•[/dim] [#bb9af7]{key}[/#bb9af7]: {display_val}")
-
-        args_text = "\n".join(args_lines) if args_lines else "  [dim]Keine Parameter[/dim]"
-
-        content = f"[bold]{friendly_name}[/bold]\n\n{args_text}"
-
-        return Panel(
-            content,
-            title="[bold #7aa2f7]📋 Geplante Aktion[/bold #7aa2f7]",
-            border_style="#7aa2f7",
-            width=min(70, os.get_terminal_size().columns - 10),
-            padding=(1, 2),
-        )
-    except (json.JSONDecodeError, Exception):
-        # Fallback to raw JSON display
-        return Panel(
-            JSON(tool_call_json),
-            title="📋 Geplanter Werkzeug-Aufruf",
-            border_style="#7aa2f7",
-            width=min(70, os.get_terminal_size().columns - 10),
-        )
+        show_lines=False,
+        padding=(0, 1),
+    )
+    table.add_column("Taste", style="bold #bb9af7", width=10)
+    table.add_column("Funktion")
+    table.add_row("↑ / ↓", "Vorherige Eingaben durchblättern")
+    table.add_row("F1", "Diese Hilfe anzeigen")
+    table.add_row("F4", "Sprachausgabe ein/aus")
+    table.add_row("exit", "Programm beenden")
+    table.add_row("?", "Schnellhilfe")
+    console.print(table, justify="center")
+    console.print()
 
 
-# --- Core Logic Functions ---
+# --- File Helper Functions ---
 
 def _find_file_in_workspace(filename: str) -> Path | None:
     """Findet eine Datei intelligent im sicheren Arbeitsbereich."""
@@ -246,6 +167,7 @@ def _display_file_preview(file_path: Path):
                 table.add_column(col)
             for _, row in df.head(5).iterrows():
                 table.add_row(*[str(i) for i in row])
+            from rich.panel import Panel
             console.print(Panel(table, title=title, border_style="green"), justify="center")
             return
         elif file_path.suffix.lower() == '.docx':
@@ -270,29 +192,52 @@ def _display_file_preview(file_path: Path):
         print_error(preview_content)
         return
 
+    from rich.panel import Panel
     console.print(Panel(preview_content, title=title, border_style="green"), justify="center")
 
 
+# --- Core Logic: Process Prompt with Thinking Process ---
+
 def process_prompt(prompt: str, generator: CodeGenerator, history: list = None):
-    """Verarbeitet einen einzelnen Prompt mit moderner Fortschrittsanzeige.
+    """Verarbeitet einen Prompt mit sichtbarem Denkprozess.
     
-    Phasen: Analysieren → Plan → Bestätigen → Ausführen → Ergebnis
-    Respektiert den agent_mode aus der Konfiguration.
+    Phasen: 🧠 Verstehen → 📋 Planen → ⚙️ Ausführen → ✅ Bewerten
+    Kein JSON wird dem User angezeigt!
     """
     if not prompt:
+        return None, None
+    
+    # Handle quick help
+    if prompt.strip() in ("?", "help", "hilfe"):
+        _show_shortcuts_help()
         return None, None
     
     config = get_config()
     agent_mode = config.get("agent_mode", "supervised")
     is_autonomous = agent_mode == "autonomous"
-        
-    file_match = re.search(r"['\"]?([\w\.\-\_]+\.\w+)['\"]?", prompt)
     
-    if file_match:
-        filename = file_match.group(1)
-        console.print(f"  [dim]Datei '{filename}' erkannt. Suche im Arbeitsbereich...[/dim]")
+    # Initialize thinking process and prompt evaluator
+    thinking = ThinkingProcess()
+    evaluator = PromptEvaluator()
+    
+    thinking.start(prompt)
+    
+    # === Phase 1: VERSTEHEN ===
+    thinking.enter_phase(ThinkingPhase.VERSTEHEN, "Analysiere Ihre Anfrage...")
+    
+    analysis = evaluator.evaluate(prompt)
+    thinking.update_phase(analysis.summary)
+    thinking.complete_phase(ThinkingPhase.VERSTEHEN, analysis.to_user_friendly())
+    
+    # File handling
+    if analysis.entities.get("filename"):
+        filename = analysis.entities["filename"]
+        if isinstance(filename, list):
+            filename = filename[0]
+        
+        console.print(f"  [dim]📁 Datei '{filename}' erkannt. Suche im Arbeitsbereich...[/dim]")
         file_to_process = _find_file_in_workspace(filename)
-
+        
         if not file_to_process:
             print_error(f"Konnte die Datei '{filename}' nicht finden.")
             return None, None
@@ -304,30 +249,80 @@ def process_prompt(prompt: str, generator: CodeGenerator, history: list = None):
                 print_error("Vorgang abgebrochen.")
                 return None, None
     
-    # Phase 1: Analysieren
-    console.print()
-    with console.status("[#7aa2f7]  🔍 Analysiere Anfrage...[/#7aa2f7]", spinner="dots"):
-        tool_call_json = generator.generate(prompt, history=history, agent_mode=is_autonomous)
-
-    # Phase 2: Plan anzeigen
-    plan_panel = _format_tool_plan(tool_call_json)
-    console.print(plan_panel, justify="center")
-
-    # Phase 3: Bestätigung (nur im supervised mode)
+    # === Phase 2: PLANEN ===
+    thinking.enter_phase(ThinkingPhase.PLANEN, analysis.to_user_friendly())
+    
+    if analysis.complexity == PromptComplexity.COMPLEX and analysis.subtasks:
+        # Multi-step task
+        thinking.update_phase(f"Plane {len(analysis.subtasks)} Schritte...")
+        
+        with console.status("[#bb9af7]  📋 Erstelle Ausführungsplan...[/#bb9af7]", spinner="dots"):
+            tool_calls = generator.generate_task_plan(prompt, analysis.subtasks)
+        
+        # Show plan overview (no JSON!)
+        plan_table = Table(
+            title="[bold #bb9af7]📋 Ausführungsplan[/bold #bb9af7]",
+            border_style="#bb9af7",
+            show_lines=True,
+        )
+        plan_table.add_column("Schritt", style="dim", width=8)
+        plan_table.add_column("Aktion")
+        
+        for i, tc in enumerate(tool_calls):
+            try:
+                parsed = json.loads(tc)
+                from jimmi_bot.ui import TOOL_LABELS
+                name = parsed.get("tool_name", "?")
+                friendly = TOOL_LABELS.get(name, f"🔧 {name}")
+                plan_table.add_row(f"  {i+1}", friendly)
+            except Exception:
+                plan_table.add_row(f"  {i+1}", "Aktion wird vorbereitet...")
+        
+        console.print(plan_table, justify="center")
+        thinking.complete_phase(ThinkingPhase.PLANEN, f"{len(tool_calls)} Schritte geplant")
+    else:
+        # Single tool call
+        with console.status("[#7aa2f7]  🔍 Analysiere Anfrage...[/#7aa2f7]", spinner="dots"):
+            tool_call_json = generator.generate(prompt, history=history, agent_mode=is_autonomous)
+        
+        tool_calls = [tool_call_json]
+        
+        # Show plan (human-friendly, no JSON!)
+        plan_panel = format_tool_plan(tool_call_json)
+        console.print(plan_panel, justify="center")
+        thinking.complete_phase(ThinkingPhase.PLANEN, "Einzelne Aktion geplant")
+    
+    # === Phase 3: AUSFÜHREN ===
     if is_autonomous:
         console.print("  [dim #9ece6a]⚡ Autonomer Modus – Führe direkt aus...[/dim #9ece6a]")
     else:
         if not questionary.confirm("  Aktion ausführen?", default=True).ask():
             print_error("Ausführung abgebrochen.")
-            return tool_call_json, None
-
-    # Phase 4: Ausführen
-    with console.status("[#7aa2f7]  ⚙️ Führe Aktion aus...[/#7aa2f7]", spinner="dots"):
-        result = execute_tool_call(tool_call_json)
-
-    # Phase 5: Ergebnis
-    print_success(str(result))
-    return tool_call_json, result
+            return tool_calls[0] if tool_calls else None, None
+    
+    thinking.enter_phase(ThinkingPhase.AUSFUEHREN)
+    
+    if len(tool_calls) > 1:
+        # Multi-step execution with progress
+        def step_callback(step_num, total, result):
+            console.print(f"  [bold #9ece6a]✓[/bold #9ece6a] Schritt {step_num}/{total} abgeschlossen")
+        
+        results = execute_task_plan(
+            tool_calls,
+            step_callback=step_callback,
+        )
+        final_result = "\n\n".join([f"Schritt {i+1}: {r}" for i, r in enumerate(results)])
+    else:
+        with console.status("[#7aa2f7]  ⚙️ Führe Aktion aus...[/#7aa2f7]", spinner="dots"):
+            final_result = execute_tool_call(tool_calls[0])
+    
+    thinking.complete_phase(ThinkingPhase.AUSFUEHREN, "Ausführung abgeschlossen")
+    
+    # === Phase 4: BEWERTEN ===
+    thinking.enter_phase(ThinkingPhase.BEWERTEN)
+    thinking.show_summary(final_result)
+    
+    return tool_calls[0] if tool_calls else None, final_result
 
 
 # --- Typer Commands ---
@@ -338,11 +333,6 @@ def main(ctx: typer.Context):
     if ctx.invoked_subcommand is None and not any(arg in sys.argv for arg in ['--help']):
         logger.info("Starte Jimmi Bot Hauptmenü")
         show_main_menu()
-
-
-
-
-# GUI command removed - project simplified to CLI only
 
 
 @app.command()
@@ -390,6 +380,7 @@ def interactive_chat():
         "Willkommen im interaktiven Modus!\n"
         "Stellen Sie Fragen oder geben Sie Aufgaben ein.\n"
         "Nutzen Sie ↑/↓ für vorherige Eingaben.\n"
+        "Drücken Sie F1 für Hilfe, F4 für Sprachausgabe.\n"
         "Geben Sie 'exit' ein, um den Chat zu beenden.",
         "🤖 Interaktiver Modus"
     )
@@ -413,8 +404,8 @@ def interactive_chat():
             if result is not None:
                 history.append({"role": "model", "content": str(result)})
             
-            if len(history) > 4:
-                history = history[-4:]
+            if len(history) > 10:
+                history = history[-10:]
         except KeyboardInterrupt:
             break
     print_info("Chat beendet.", "👋 Auf Wiedersehen")
@@ -454,6 +445,7 @@ def chatbot():
             if prompt is None or prompt.lower() == "exit":
                 break
             
+            from rich.panel import Panel
             with console.status("[#7aa2f7]  Sende an Gemini...[/#7aa2f7]", spinner="dots"):
                 response = chat.send_message(prompt)
                 console.print(Panel(
@@ -534,9 +526,20 @@ app.add_typer(config_app, name="config")
 def config_show():
     """Zeigt die aktuelle Konfiguration an."""
     config_data = get_config()
-    # Hide sensitive keys in display
-    display = {k: ("***" if "key" in k.lower() and v else v) for k, v in config_data.items()}
-    print_info(json.dumps(display, indent=2, ensure_ascii=False), "⚙️ Konfiguration")
+    # Show config as table, NOT raw JSON!
+    table = Table(
+        title="[bold #7aa2f7]⚙️ Konfiguration[/bold #7aa2f7]",
+        border_style="#7aa2f7",
+        show_lines=True,
+    )
+    table.add_column("Einstellung", style="bold #bb9af7")
+    table.add_column("Wert")
+    
+    for k, v in config_data.items():
+        display_val = "***" if "key" in k.lower() and v else str(v)
+        table.add_row(k, display_val)
+    
+    console.print(table, justify="center")
 
 @config_app.command(name="set")
 def config_set(key: str = typer.Argument(..., help="Der Konfigurationsschlüssel."), value: str = typer.Argument(..., help="Der zu setzende Wert.")):
@@ -565,12 +568,7 @@ def config_agent_mode(
         print_success("Agent-Modus: 🛡️ Überwacht – Sie bestätigen jede Aktion vor der Ausführung.")
 
 
-# --- Menu and Wizard Functions ---
-
-def show_config_help():
-    """Zeigt die Hilfe für das Konfigurationsmenü an."""
-    ctx = typer.Context(config_app)
-    console.print(config_app.get_help(ctx))
+# --- Menu Functions ---
 
 def show_config_menu():
     """Zeigt das Konfigurationsmenü an und verarbeitet die Benutzereingabe."""
@@ -601,7 +599,6 @@ def show_config_menu():
         for key, value in config_menu_items.items():
             config_menu_table.add_row(key, value['desc'])
 
-        # Show current agent mode
         config = get_config()
         mode = config.get("agent_mode", "supervised")
         mode_display = "⚡ Autonom" if mode == "autonomous" else "🛡️ Überwacht"
@@ -709,11 +706,11 @@ def show_main_menu():
         clear_terminal()
         print_banner()
 
-        # Show agent mode status
+        # Show agent mode and shortcut hints
         config = get_config()
         mode = config.get("agent_mode", "supervised")
         mode_display = "⚡ Autonom" if mode == "autonomous" else "🛡️ Überwacht"
-        console.print(f"  [dim]Agent-Modus: {mode_display}[/dim]\n", justify="center")
+        console.print(f"  [dim]Agent-Modus: {mode_display}  |  F1: Hilfe  |  F4: Sprache[/dim]\n", justify="center")
 
         menu_table = Table(
             title="[bold]Hauptmenü[/bold]",

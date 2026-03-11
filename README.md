@@ -11,9 +11,11 @@
 - **💻 Terminal-Steuerung**: Führen Sie Systembefehle per natürlicher Sprache aus (z.B. "Öffne den Taschenrechner").
 - **🗣️ Sprach- & Textsteuerung**: Interagieren Sie per Text, interaktivem Chat oder Sprache.
 - **⬆️ Prompt-History**: Blättern Sie mit Pfeil-Hoch/Runter durch vorherige Eingaben.
+- **🧠 Thinking Process**: Transparente Phasen-Anzeige (Verstehen → Planen → Ausführen → Bewerten). JSON ist unsichtbar!
+- **🧩 Prompt Evaluator**: Offline KI analysiert Intentionen, findet Dateien intelligent und zerlegt komplexe Anfragen.
+- **🔄 Multi-Step Tasks**: Komplexe Anweisungen ("Suche X und schreibe dann Y") werden autonom und schrittweise ausgeführt.
 - **🤖 Agent-Modus**: Wählen Sie zwischen **Überwacht** (Bestätigung vor jeder Aktion) und **Autonom** (Agent übernimmt).
-- **📊 Fortschrittsanzeige**: Nachvollziehbare Phasen-Anzeige (Analyse → Plan → Ausführung → Ergebnis).
-- **📂 Dateiverwaltung**: Finden, lesen und durchsuchen Sie Dateien im sicheren Arbeitsbereich.
+- **📂 Dateiverwaltung**: Finden, lesen und durchsuchen Sie Dateien im sicheren Arbeitsbereich (`~/.jimmi_bot/workspace`).
 - **📊 Datenanalyse & Office**: Excel, Word, PDF analysieren und Diagramme erstellen.
 - **🗓️ Kalender-Integration**: Termine aus `.ics`-Dateien lesen.
 - **🌐 Web-Suche**: Google-Suchen direkt aus der Kommandozeile.
@@ -61,6 +63,7 @@ jimmi_bot fancy
 ```bash
 jimmi_bot interactive
 ```
+*(Nutzen Sie `?` oder `F1` für Hilfe, `F4` für Sprachausgabe, `↑`/`↓` für Verlauf)*
 
 ### Einzelner Befehl
 ```bash

@@ -20,9 +20,12 @@ Die Oberfläche ist in mehrere Bereiche unterteilt:
 ### 2. Chat-Verlauf (Mitte)
 Der Hauptbereich für die Kommunikation:
 - **Ihre Eingaben**: Erscheinen als Panel mit Titel "Du"
-- **Geplante Aktion**: Zeigt das gewählte Werkzeug und Parameter in lesbarer Form
-- **Ergebnis**: Das Ergebnis der ausgeführten Aktion
-- **Fortschrittsphasen**: 🔍 Analysiere → 📋 Plan → ⚙️ Ausführung → ✓ Ergebnis
+- **Thinking Process**: Sichtbare Phasen-Anzeige 
+  1. 🧠 Verstehen (Intention & Dateien erkennen)
+  2. 📋 Planen (Tool oder Multi-Step-Plan generieren)
+  3. ⚙️ Ausführen (Autonom oder mit Bestätigung)
+  4. ✅ Bewerten (Das Ergebnis)
+- **Geplante Aktion**: Zeigt das gewählte Werkzeug und Parameter in lesbarer Form (kein JSON!)
 
 ### 3. Eingabezeile (Unten)
 Geben Sie Ihre Befehle in natürlicher Sprache ein. Drücken Sie `Enter` zum Absenden.
@@ -53,12 +56,14 @@ jimmi_bot config agent-mode supervised
 
 ## Fortschrittsanzeige
 
+## Fortschrittsanzeige (Thinking Process)
+
 Die TUI zeigt den Verarbeitungsfortschritt in nachvollziehbaren Phasen:
 
-1. **🔍 Analysiere Anfrage...** – Die KI versteht Ihre Aufgabe
-2. **📋 Geplante Aktion** – Zeigt das gewählte Werkzeug und Parameter (z.B. "🌐 Google-Suche, Suchbegriff: Python Tutorial")
-3. **⚙️ Führe Aktion aus...** – Das Werkzeug wird ausgeführt
-4. **✓ Ergebnis** – Das formatierte Ergebnis wird angezeigt
+1. **🧠 Verstehe Anfrage...** – Die KI klasifiziert die Absicht und sucht lokale Dateien.
+2. **📋 Erstelle Plan** – Zeigt das gewählte Werkzeug oder eine Liste von Teilschritten (bei Multi-Step Aufgaben).
+3. **⚙️ Führe aus** – Das Werkzeug wird ausgeführt.
+4. **✅ Bewerte Ergebnis** – Das formatierte Ergebnis wird angezeigt.
 
 ## Tastenkürzel
 
@@ -67,7 +72,9 @@ Die TUI zeigt den Verarbeitungsfortschritt in nachvollziehbaren Phasen:
 | `Strg+C` | Beendet die Anwendung |
 | `Strg+L` | Leert den Chat-Verlauf |
 | `Strg+A` | Schaltet den Agent-Modus um |
-| `↑` / `↓` | Durch Eingabe-History blättern |
+| `↑` / `↓` | Durch Eingabe-History blättern (bis zu 10 Befehle) |
+| `F1` | Zeigt die interne Hilfe direkt im Chat an |
+| `?` im Chat | Zeigt die interne Hilfe an |
 
 ## Fehlerbehebung
 

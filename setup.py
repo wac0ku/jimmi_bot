@@ -10,7 +10,7 @@ with open("requirements.txt", "r", encoding="utf-8") as fh:
 
 setup(
     name="jimmi-bot",
-    version="1.0",
+    version="2.0",
     author="Leon Gajtner",
     author_email="l.gajtner@gmail.com",
     description="Ein schneller, lokaler KI-Chat-Bot zur Lösung von Office-Problemen.",

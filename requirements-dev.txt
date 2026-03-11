@@ -1,4 +1,5 @@
-pylint
+# Development & Testing
+pytest
+pytest-cov
 flake8
 black
-pytest

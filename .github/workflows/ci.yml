@@ -1,8 +1,8 @@
-name: Python CI/CD
+name: Jimmi Bot CI/CD
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, develop ]
     tags:
       - 'v*'
   pull_request:
@@ -13,43 +13,65 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.10", "3.11"]
+        python-version: ["3.10", "3.11", "3.12"]
 
     steps:
     - uses: actions/checkout@v4
+
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
         python-version: ${{ matrix.python-version }}
-    - name: Install dependencies with uv
+
+    - name: Install dependencies
       run: |
         pip install uv
-        uv pip install -r requirements.txt -r requirements-dev.txt
-    - name: Lint with flake8 & black
-      run: |
-        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-        black --check .
-    - name: Test with pytest
-      run: |
-        pytest
+        uv pip install --system -r requirements.txt -r requirements-dev.txt
 
-  deploy:
+    - name: Lint with flake8
+      run: |
+        flake8 jimmi_bot/ tests/ --count --select=E9,F63,F7,F82 --show-source --statistics
+        flake8 jimmi_bot/ tests/ --count --exit-zero --max-line-length=120 --statistics
+
+    - name: Check formatting with black
+      run: |
+        black --check --line-length=120 jimmi_bot/ tests/
+
+    - name: Test with pytest + coverage
+      run: |
+        pytest tests/ -v --tb=short --cov=jimmi_bot --cov-report=term-missing
+
+  release:
     needs: test-and-lint
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+
     steps:
     - uses: actions/checkout@v4
+
     - name: Set up Python
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
-        python-version: '3.x'
+        python-version: '3.12'
+
     - name: Install build dependencies
       run: |
         python -m pip install --upgrade pip
         pip install build
+
     - name: Build package
       run: python -m build
+
+    - name: Create GitHub Release
+      uses: softprops/action-gh-release@v2
+      with:
+        files: dist/*
+        generate_release_notes: true
+
     - name: Publish to PyPI
       uses: pypa/gh-action-pypi-publish@release/v1
       with:
         password: ${{ secrets.PYPI_API_TOKEN }}
+      continue-on-error: true

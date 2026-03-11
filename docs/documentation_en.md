@@ -8,9 +8,11 @@
 - **🖥️ Modern TUI**: Beautiful terminal UI with sidebar and chat history (`jimmi_bot fancy`)
 - **⬆️ Prompt History**: Arrow up/down to cycle through previous inputs
 - **🤖 Agent Mode**: Choose between **Supervised** (confirm each action) and **Autonomous** (agent handles everything)
-- **📊 Progress View**: Step-by-step phases (Analysis → Plan → Execution → Result)
+- **🧠 Thinking Process**: Transparent 4-phase reasoning (Understand → Plan → Execute → Evaluate). JSON is completely hidden!
+- **🧩 Prompt Evaluator**: Offline intent categorization and intelligent file discovery.
+- **🔄 Multi-Step Tasks**: Decomposes complex prompts ("Do X and then Y") into autonomous subtasks.
 - **💻 PC Control**: Execute system commands via natural language
-- **📂 File Management**: Find, read, and search files in the secure workspace
+- **📂 File Management**: Find, read, and search files in the secure workspace (`~/.jimmi_bot/workspace`)
 - **📊 Data Analysis & Office**: Analyze Excel files, read Word/PDF documents, create charts
 - **🗓️ Calendar Integration**: Read `.ics` calendar files for upcoming events
 - **🌐 Web Search**: Google searches directly from the command line

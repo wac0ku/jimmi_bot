@@ -21,7 +21,7 @@ matplotlib
 ics
 
 # Web Search
-googlesearch-python
+duckduckgo-search
 
 # Utility
 ratelimit
