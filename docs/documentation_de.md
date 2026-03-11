@@ -8,9 +8,11 @@
 - **🖥️ Moderne TUI**: Terminal-Oberfläche mit Sidebar und Chat-Verlauf
 - **⬆️ Prompt-History**: Pfeil-Hoch/Runter für vorherige Eingaben
 - **🤖 Agent-Modus**: Wählbar zwischen **Überwacht** (mit Bestätigung) und **Autonom** (automatisch)
-- **📊 Fortschrittsanzeige**: Phasen-basiert (Analyse → Plan → Ausführung → Ergebnis)
+- **🧠 Thinking Process**: Sichtbare KI-Denkphasen (Verstehen → Planen → Ausführen → Bewerten). JSON komplett versteckt!
+- **🧩 Prompt Evaluator**: Nutzt Offline-Semantik, um Dateien intelligent zu finden und Intentionen zu klassifizieren.
+- **🔄 Multi-Step Tasks**: Zerlegt komplexe Prompts ("...mache X und dann Y...") automatisch in Teilschritte.
 - **💻 Terminal-Steuerung**: Systembefehle per natürlicher Sprache
-- **📂 Dateiverwaltung**: Dateien im sandboxed Arbeitsbereich verwalten
+- **📂 Dateiverwaltung**: Dateien im sandboxed Arbeitsbereich verwalten (`~/.jimmi_bot/workspace`)
 - **📊 Datenanalyse & Office**: Excel, Word, PDF, Diagramme
 - **🗓️ Kalender**: `.ics`-Termine lesen
 - **🌐 Web-Suche**: Google-Suchen direkt aus dem Terminal
@@ -65,9 +67,11 @@ jimmi_bot list-tools
 
 ### PC-Steuerung per Sprache
 
-- "Zeige mir alle Dateien im Downloads-Ordner"
-- "Erstelle einen neuen Ordner 'Projekte'"
-- "Wie ist meine IP-Adresse?"
+### PC-Steuerung & Komplexe Aufgaben
+
+- "Zeige mir alle Dateien im Workspace"
+- "Lies die Datei report.txt und fasse sie zusammen"
+- "Suche im Internet nach Python News und erstelle dann ein Word-Dokument daraus" (Multi-Step Task)
 
 > ⚠️ **WARNUNG**: Der Bot führt Befehle in Ihrem Namen aus. Nutzen Sie dies mit Bedacht!
 
