@@ -31,6 +31,7 @@ DEFAULT_CONFIG = {
     "gemini_model": "gemini-2.5-pro",
     "auto_execute_mode": False,
     "agent_mode": "supervised",
+    "tts_enabled": False,
 }
 
 # Prompt history file
